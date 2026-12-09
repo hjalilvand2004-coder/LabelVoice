@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabelVoice | سامانه کاربردی مدیریت دارو و نسخه</title>
+<style>
+:root{
+  --bg:#f1f6f9; --card:#ffffff; --ink:#12303c; --muted:#5d7684;
+  --primary:#0e7490; --primary-dark:#0b5c73; --primary-soft:#e0f2f7;
+  --ok:#15803d; --ok-soft:#e7f6ec; --warn:#b45309; --warn-soft:#fdf3e3;
+  --danger:#b91c1c; --danger-soft:#fdeaea; --violet:#6d28d9; --violet-soft:#f0e9fc;
+  --line:#d7e3ea; --radius:14px; --shadow:0 2px 10px rgba(18,48,60,.08);
+  --fs:clamp(14px,.9vw + 10px,16px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Vazirmatn","Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:var(--fs); line-height:1.9;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+h1,h2,h3,h4{line-height:1.6;font-weight:800}
+a{color:var(--primary)}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:.85em} .b{font-weight:800}
+.nowrap{white-space:nowrap}
+.right{margin-inline-start:auto}
+
+/* ---------- Login ---------- */
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 14px;background:linear-gradient(160deg,#0b5c73,#0e7490 55%,#14919b)}
+.brand-head{text-align:center;color:#fff;margin-bottom:26px}
+.brand-head .logo{font-size:clamp(38px,8vw,56px);line-height:1}
+.brand-head h1{font-size:clamp(20px,4.4vw,30px);margin:8px 0 2px}
+.brand-head p{opacity:.85;font-size:.95em}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:640px}
+.role-card{background:var(--card);border-radius:var(--radius);padding:18px 10px;text-align:center;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;border:2px solid transparent}
+.role-card:hover,.role-card.sel{transform:translateY(-3px);border-color:var(--primary);box-shadow:0 8px 20px rgba(14,116,144,.25)}
+.role-card .ic{font-size:34px}
+.role-card h3{font-size:1.02em;margin:6px 0 2px}
+.role-card p{font-size:.78em;color:var(--muted)}
+.login-form{width:100%;max-width:640px;background:var(--card);border-radius:var(--radius);padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.login-form .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+.field label{font-size:.82em;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:#fbfdfe;outline:none;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.login-hint{margin-top:10px;font-size:.8em;color:var(--muted)}
+.login-hint code{background:var(--primary-soft);color:var(--primary-dark);border-radius:6px;padding:1px 7px;font-weight:700;direction:ltr;display:inline-block}
+
+/* ---------- Buttons / chips ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;border-radius:11px;padding:9px 16px;font-weight:800;font-size:.92em;border:1.5px solid transparent;transition:filter .15s;text-align:center}
+.btn:hover{filter:brightness(.94)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn-soft{background:var(--primary-soft);color:var(--primary-dark)}
+.btn-block{width:100%}
+.btn-sm{padding:5px 11px;font-size:.82em;border-radius:9px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 11px;font-size:.78em;font-weight:800;white-space:nowrap}
+.chip-ok{background:var(--ok-soft);color:var(--ok)} .chip-warn{background:var(--warn-soft);color:var(--warn)}
+.chip-danger{background:var(--danger-soft);color:var(--danger)} .chip-info{background:var(--primary-soft);color:var(--primary-dark)}
+.chip-violet{background:var(--violet-soft);color:var(--violet)} .chip-gray{background:#e8eef2;color:var(--muted)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh;max-width:1500px;margin:0 auto}
+.side{background:var(--card);border-inline-start:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;border-bottom:1px dashed var(--line);margin-bottom:10px}
+.side .brand .ic{font-size:30px}
+.side .brand h2{font-size:1.05em}
+.side .brand span{font-size:.72em;color:var(--muted);display:block;font-weight:400}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:11px;font-weight:700;color:var(--muted);width:100%;text-align:start;font-size:.94em}
+.nav-item:hover{background:var(--bg)}
+.nav-item.active{background:var(--primary);color:#fff}
+.nav-item .n-ic{font-size:1.15em}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:.78em;color:var(--muted)}
+.user-pill{display:flex;align-items:center;gap:9px;background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.user-pill .av{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.user-pill .nm{font-weight:800;font-size:.88em}
+.user-pill .rl{font-size:.72em;color:var(--muted)}
+.main{padding:20px clamp(12px,2.5vw,30px) 60px;min-width:0}
+.topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.topline h2{font-size:clamp(1.15rem,2.6vw,1.5rem)}
+
+/* ---------- Cards / grid ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-width:0}
+.card h3{font-size:1.02em;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;border-inline-start:4px solid var(--primary)}
+.stat.ok{border-color:var(--ok)} .stat.warn{border-color:var(--warn)} .stat.danger{border-color:var(--danger)} .stat.violet{border-color:var(--violet)}
+.stat .v{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:900}
+.stat .l{font-size:.82em;color:var(--muted);font-weight:700}
+
+/* ---------- Table ---------- */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.88em;min-width:520px}
+th{background:var(--primary-soft);color:var(--primary-dark);text-align:start;padding:9px 11px;font-weight:800;white-space:nowrap}
+td{padding:8px 11px;border-top:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#f7fbfd}
+
+/* ---------- Misc UI ---------- */
+.sep{border:none;border-top:1px dashed var(--line);margin:12px 0}
+.tabs-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab-btn{background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:7px 15px;font-weight:800;font-size:.88em;color:var(--muted)}
+.tab-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:.92em}
+.empty .ic{font-size:34px;display:block;margin-bottom:6px;opacity:.6}
+.alert{border-radius:12px;padding:11px 14px;font-size:.9em;margin-bottom:12px;border:1px solid}
+.alert.info{background:var(--primary-soft);border-color:#bfe3ee;color:var(--primary-dark)}
+.alert.warn{background:var(--warn-soft);border-color:#f3d9ab;color:var(--warn)}
+.alert.danger{background:var(--danger-soft);border-color:#f2c4c4;color:var(--danger)}
+.alert.ok{background:var(--ok-soft);border-color:#bfe6cc;color:var(--ok)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9em}
+.kv dt{color:var(--muted);font-weight:700;white-space:nowrap}
+.kv dd{min-width:0;overflow-wrap:anywhere}
+.badge-ic{font-size:1.1em}
+.progress{height:9px;background:#e4edf2;border-radius:99px;overflow:hidden}
+.progress>div{height:100%;background:var(--ok);border-radius:99px}
+.bar-row{display:flex;align-items:center;gap:9px;font-size:.8em;margin-bottom:7px}
+.bar-row .bl{width:86px;flex-shrink:0;color:var(--muted);font-weight:700}
+.bar-row .bar{flex:1;height:9px;background:#e4edf2;border-radius:99px;overflow:hidden;min-width:40px}
+.bar-row .bar>div{height:100%;background:var(--primary);border-radius:99px}
+.bar-row .bv{width:44px;flex-shrink:0;font-weight:800}
+
+/* ---------- Timeline / doses ---------- */
+.dose-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fbfdfe;flex-wrap:wrap}
+.dose-row.past{opacity:.62}
+.dose-row.due{border-color:var(--warn);background:var(--warn-soft)}
+.dose-row.taken{border-color:#bfe6cc;background:var(--ok-soft)}
+.dose-row.missed{border-color:#f2c4c4;background:var(--danger-soft)}
+.dose-time{font-weight:900;font-size:1.05em;min-width:52px;text-align:center;direction:ltr}
+.dose-main{flex:1;min-width:150px}
+.dose-main .nm{font-weight:800}
+.dose-main .dt{font-size:.8em;color:var(--muted)}
+.dose-actions{display:flex;gap:6px;flex-wrap:wrap}
+.next-dose-hero{background:linear-gradient(140deg,#0b5c73,#0e7490);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.next-dose-hero .t{font-size:.85em;opacity:.85;font-weight:700}
+.next-dose-hero .n{font-size:clamp(1.15rem,3vw,1.5rem);font-weight:900;margin:2px 0}
+.next-dose-hero .c{font-size:.9em;opacity:.92}
+.count{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+
+/* ---------- Chat bot ---------- */
+.chat-box{height:min(56vh,460px);overflow-y:auto;background:#f6fafc;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:9px 13px;border-radius:14px;font-size:.9em;white-space:pre-line;overflow-wrap:anywhere}
+.msg.bot{background:var(--card);border:1px solid var(--line);border-end-end-radius:4px;align-self:flex-start;box-shadow:var(--shadow)}
+.msg.user{background:var(--primary);color:#fff;border-end-start-radius:4px;align-self:flex-end}
+.msg .src{display:block;margin-top:6px;font-size:.75em;color:var(--muted)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.chip-q{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;font-size:.8em;font-weight:700;color:var(--primary-dark)}
+.chip-q:hover{border-color:var(--primary)}
+.chat-input{display:flex;gap:8px;margin-top:10px}
+.chat-input input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:11px;padding:9px 13px;outline:none}
+.chat-input input:focus{border-color:var(--primary)}
+
+/* ---------- Camera ---------- */
+.cam-stage{position:relative;background:#0d2430;border-radius:var(--radius);overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+.cam-stage video,.cam-stage img{width:100%;max-height:min(52vh,420px);object-fit:contain;display:block}
+.cam-hint{position:absolute;inset:auto 12px 12px;color:#fff;font-size:.8em;background:rgba(0,0,0,.45);border-radius:10px;padding:6px 11px;text-align:center}
+.cam-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+
+/* ---------- Drug card ---------- */
+.drug-detail h4{margin:12px 0 4px;color:var(--primary-dark);font-size:.95em}
+.drug-detail ul{padding-inline-start:20px;font-size:.9em}
+.drug-detail li{margin-bottom:3px}
+.drug-detail p{font-size:.9em}
+.tts-btn{background:var(--violet-soft);color:var(--violet);border-radius:9px;padding:4px 11px;font-size:.78em;font-weight:800}
+.pill-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fbfdfe}
+
+/* ---------- Reminder banner / toast / modal ---------- */
+#remindBanner{position:fixed;inset-inline:12px;top:12px;z-index:90;background:#fff;border:2px solid var(--warn);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:13px 15px;display:flex;gap:11px;align-items:center;max-width:560px;margin:0 auto}
+#remindBanner .ic{font-size:30px}
+#toasts{position:fixed;bottom:14px;inset-inline-start:14px;z-index:95;display:flex;flex-direction:column;gap:8px;max-width:min(90vw,360px)}
+.toast{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:.86em;box-shadow:var(--shadow);animation:tin .25s}
+.toast.ok{background:var(--ok)} .toast.err{background:var(--danger)} .toast.warn{background:var(--warn)}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+.modal-back{position:fixed;inset:0;background:rgba(9,30,40,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:var(--card);border-radius:16px;max-width:720px;width:100%;max-height:88vh;overflow-y:auto;padding:20px}
+.modal h3{margin-bottom:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
+
+/* ---------- Responsive ---------- */
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-inline-start:none;border-bottom:1px solid var(--line)}
+  .side .brand{border:none;padding:0;margin:0 6px 0 0}
+  .side .brand span{display:none}
+  .user-pill{margin:0 0 0 auto;padding:4px 8px}
+  .user-pill .av{width:30px;height:30px;font-size:.85em}
+  .nav-item{width:auto;padding:7px 12px;font-size:.85em}
+  .nav-item .lbl{font-size:.95em}
+  .side-foot{display:none}
+  .main{padding:16px 12px 80px}
+}
+@media (max-width:480px){
+  .login-form .row{flex-direction:column;align-items:stretch}
+  .dose-actions{width:100%}
+  .dose-actions .btn{flex:1}
+}
+@media print{.side,#toasts,#remindBanner{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== صفحه ورود ===== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="brand-head">
+    <div class="logo">💊</div>
+    <h1>LabelVoice — سامانه کاربردی مدیریت دارو و نسخه</h1>
+    <p>نسخه عملیاتی؛ بدون بخش‌های آموزشی — نقش‌ها: ادمین سیستم، پزشک، داروخانه، بیمار</p>
+  </div>
+  <div class="role-grid" id="roleGrid"></div>
+  <div class="login-form">
+    <div class="row">
+      <div class="field"><label>نقش انتخاب‌شده</label><input id="lgRole" disabled></div>
+      <div class="field"><label>نام کاربری</label><input id="lgUser" autocomplete="username"></div>
+      <div class="field"><label>گذرواژه</label><input id="lgPass" type="password" autocomplete="current-password"></div>
+      <button class="btn btn-primary" id="lgBtn">ورود به سامانه</button>
+    </div>
+    <div class="login-hint">حس‌های نمایشی آماده: <code>admin / admin123</code> — <code>dr.karimi / 1234</code> — <code>ph.ghadr / 1234</code> — <code>p.ahmadi / 1234</code> یا از کارت نقش «ورود سریع» را بزنید.</div>
+  </div>
+</div>
+
+<!-- ===== پوسته سامانه ===== -->
+<div id="appShell" class="shell hidden">
+  <aside class="side">
+    <div class="brand"><div class="ic">💊</div><h2>LabelVoice<span>سامانه کاربردی دارو</span></h2></div>
+    <nav id="navList"></nav>
+    <div class="side-foot">
+      <div class="user-pill">
+        <div class="av" id="uAv">ع</div>
+        <div><div class="nm" id="uName">—</div><div class="rl" id="uRole">—</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn">🚪 خروج از حساب</button>
+    </div>
+  </aside>
+  <main class="main" id="mainView"></main>
+</div>
+
+<!-- ===== بنر یادآور دوز دارو ===== -->
+<div id="remindBanner" class="hidden">
+  <div class="ic">⏰</div>
+  <div style="flex:1;min-width:0">
+    <div class="b" id="rbTitle">زمان مصرف دارو</div>
+    <div class="small muted" id="rbText">—</div>
+  </div>
+  <button class="btn btn-ok btn-sm" id="rbTaken">✅ خوردم</button>
+  <button class="btn btn-ghost btn-sm" id="rbClose">بستن</button>
+</div>
+
+<div id="toasts"></div>
+<div id="modalBack" class="modal-back hidden"><div class="modal" id="modalBox"></div></div>
+
+<script>
+/* ===== بانک اطلاعات داروها (مرجع کاربردی) =====
+ * اطلاعات استاندارد بزرگسالان، متن‌های راهنمای مصرف، هشدار و تداخل.
+ * این اطلاعات جایگزین نظر پزشک نیست. */
+const DRUGS = [
+{id:'acet',fa:'استامینوفن',en:'Acetaminophen (Paracetamol)',aliases:['استامینوفن','پاراستامول','paracetamol','acetaminophen','tylenol'],forms:['قرص','شربت','شیاف'],strengths:['325','500'],cat:'مسکّن و تب‌بر',
+ use:['کاهش دردهای خفیف تا متوسط (سردرد، دندان‌درد، دردهای عضلانی)','کاهش تب'],
+ stdDose:'هر ۴ تا ۶ ساعت، ۱ قرص ۳۲۵ تا ۵۰۰ میلی‌گرم',freqCode:'h6',meal:'any',maxDose:'حداکثر ۴۰۰۰ میلی‌گرم (۸ قرص ۵۰۰) در شبانه‌روز؛ در بیماری کبدی کمتر',
+ howTo:'با آب فراوان میل شود؛ نیاز به هم‌زمانی با غذا ندارد ولی با معده خالی هم خوب تحمل می‌شود. بین دوزها حداقل ۴ ساعت فاصله بگذارید.',
+ side:['به‌ندرت؛ در دوز مجاز معمولاً بی‌خطر است','واکنش حساسیتی نادر (بثورات پوستی)'],
+ warn:['در بیماری کبدی فعال و مصرف زیاد الکل با احتیاط شدید','از مصرف هم‌زمان چند محصول حاوی استامینوفن (قرص سرماخوردگی و ...) خودداری کنید','بیش از ۵ روز تب یا ۱۰ روز درد بدون مشورت پزشک ادامه ندهید'],
+ interact:['وارفارین (احتمال افزایش اثر)','الکل (خطر آسیب کبدی)','کاربامازپین و فنیتوئین'],
+ preg:'در بارداری و شیردهی در دوز معمول نسبتاً بی‌خطر تلقی می‌شود؛ با پزشک هم‌اهنگ کنید.',
+ storage:'دمای اتاق، دور از نور و رطوبت',
+ missed:'اگر دوزی را فراموش کردید به‌محض یادآوری مصرف کنید؛ اگر به دوز بعدی نزدیک است، دوز فراموش‌شده را رد کنید و دوز را دوبرابر نکنید.',
+ tips:['شربت را قبل از مصرف تکان دهید','برای تب کودک، دوز را بر اساس وزن با پزشک تعیین کنید']},
+{id:'amox',fa:'آموکسی‌سیلین',en:'Amoxicillin',aliases:['آموکسی سیلین','amoxicillin','اموکسیسیلین'],forms:['کپسول','شربت (سوسپانسیون) شربت','آمپول'],strengths:['250','500'],cat:'آنتی‌بیوتیک پنی‌سیلینی',
+ use:['عفونت گلو و لوزه، سینوس، گوش میانی','عفونت تنفسی و ادراری و دندانی'],
+ stdDose:'هر ۸ ساعت، ۱ کپسول ۵۰۰ میلی‌گرم',freqCode:'h8',meal:'any',maxDose:'طبق دستور پزشک (معمولاً تا ۳ گرم در شبانه‌روز)',
+ howTo:'دوره تجویزشده را کاملاً تمام کنید حتی اگر زودتر خوب شدید؛ قطع زودهنگام باعث بازگشت عفونت و مقاومت دارویی می‌شود. با آب فراوان میل شود.',
+ side:['تهوع، اسهال گذرا','برفک دهان (اختلال فلور طبیعی)','واکنش آلرژیک: بثورات، خارش — در صورت تنگی نفس فوراً اورژانس'],
+ warn:['سابقه حساسیت به پنی‌سیلین/سفالوسپورین‌ها را حتماً بگویید','اثر قرص‌های جلوگیری از بارداری خوراکی ممکن است کاهش یابد'],
+ interact:['متوترکسات','آلوپورینول (احتمال بثورات)','وارفارین'],
+ preg:'در بارداری معمولاً مجاز شناخته می‌شود؛ فقط با نسخه پزشک.',
+ storage:'شربت آماده‌شده در یخچال (تا ۱۴ روز)؛ کپسول دمای اتاق',
+ missed:'دوز فراموش‌شده را به‌محض یادآوری بخورید؛ اگر به دوز بعد نزدیک است رد کنید و هرگز دوبرابر نکنید؛ در روزهای باقی‌مانده فاصله‌ها را حفظ کنید.',
+ tips:['برای کاهش اسهال، پروبیوتیک با فاصله ۲ ساعت از آنتی‌بیوتیک مفید است']},
+{id:'azi',fa:'آزیترومایسین',en:'Azithromycin',aliases:['azithromycin','زی‌تروماکس','زیتروماکس'],forms:['قرص','شربت (سوسپانسیون)'],strengths:['250','500'],cat:'آنتی‌بیوتیک ماکرولیدی',
+ use:['عفونت تنفسی، سینوسی و برخی عفونت‌های باکتریایی دیگر'],
+ stdDose:'روزی یک بار، ۱ قرص ۵۰۰ میلی‌گرم (معمولاً ۳ تا ۵ روز)',freqCode:'qd',meal:'any',maxDose:'طبق دستور پزشک',
+ howTo:'ساعت مصرف را ثابت نگه دارید؛ اگر معده ناراحت شد با غذا بخورید. قرص را نجوید.',
+ side:['تهوع، درد شکم، اسهال','طعم نامطبوع'],
+ warn:['در اختلال ضربان قلب (QT طولانی) با احتیاط','دوره ۳ روزه را کامل کنید'],
+ interact:['آنتی‌اسیدها (۲ ساعت قبل یا بعد)','وارفارین','استاتین‌ها (احتمال افزایش عوارض عضلانی)'],
+ preg:'فقط با تجویز پزشک.',
+ storage:'دمای اتاق',
+ missed:'به‌محض یادآوری مصرف کنید؛ اگر نزدیک روز بعد است رد کنید و دوبرابر نکنید.',
+ tips:['ترکیب با آنتی‌اسید/شیر فاصله لازم دارد']},
+{id:'metron',fa:'مترونیدازول',en:'Metronidazole',aliases:['مترونیدازول','فلژیل','flagyl','metronidazole'],forms:['قرص','شیاف','آمپول'],strengths:['250','500'],cat:'آنتی‌بیوتیک و ضدانگل',
+ use:['عفونت‌های لگنی و دندانی، اسهال عفونی، تریکوموناس و آمیب'],
+ stdDose:'هر ۸ ساعت، ۱ قرص ۵۰۰ میلی‌گرم (طبق نوع عفونت)',freqCode:'h8',meal:'after',maxDose:'طبق دستور پزشک',
+ howTo:'بعد از غذا میل شود تا معده ناراحت نشود. در کل دوره و ۳ روز پس از آن به هیچ شکلی الکل (حتی دهان‌شویه الکلی) مصرف نکنید.',
+ side:['طعم فلزی در دهان، تهوع','تیره‌شدن ادرار (بی‌خطر)','سردرد'],
+ warn:['الکل مطلقاً ممنوع (واکنش شدید)','در بیماری عصبی و بارداری سه‌ماهه اول با احتیاط','تا ۲۴ ساعت بعد از مصرف رانندگی نکنید اگر سرگیجه دارید'],
+ interact:['الکل و دهان‌شویه الکلی','وارفارین (افزایش خطر خونریزی)','لیتیوم و فنیتوئین'],
+ preg:'سه‌ماهه اول توصیه نمی‌شود؛ با پزشک هم‌اهنگ کنید.',
+ storage:'دمای اتاق، دور از نور',
+ missed:'به‌محض یادآوری؛ نزدیک دوز بعدی بود رد کنید و دوبرابر نکنید.',
+ tips:['طعم فلزی با آدامس بدون قند کمتر می‌شود']},
+{id:'ceph',fa:'سفالکسین',en:'Cephalexin',aliases:['سفالکسین','cephalexin','سپوریدکس'],forms:['کپسول','شربت (سوسپانسیون)'],strengths:['250','500'],cat:'آنتی‌بیوتیک سفالوسپورینی',
+ use:['عفونت پوست و بافت نرم، گلو، ادراری'],
+ stdDose:'هر ۶ تا ۱۲ ساعت، ۱ کپسول ۵۰۰ میلی‌گرم',freqCode:'h8',meal:'any',maxDose:'طبق دستور پزشک',
+ howTo:'دوره را کامل کنید؛ با آب فراوان.',
+ side:['تهوع، اسهال','برفک'],
+ warn:['حساسیت به سفالوسپورین‌ها','در نارسایی کلیه دوز تنظیم می‌شود'],
+ interact:['متوترکسات','وارفارین'],
+ preg:'معمولاً مجاز با نسخه.',
+ storage:'شربت در یخچال؛ کپسول دمای اتاق',
+ missed:'به‌محض یادآوری؛ نزدیک دوز بعدی رد کنید.',
+ tips:['پروبیوتیک با فاصله ۲ ساعت']},
+{id:'ibup',fa:'ایبوپروفن',en:'Ibuprofen',aliases:['ایبوپروفن','بروفن','ibuprofen'],forms:['قرص','شربت','ژل موضعی'],strengths:['200','400'],cat:'ضدالتهاب غیراستروئیدی (NSAID)',
+ use:['درد و التهاب (عضلانی، مفصلی، دندانی، قاعدگی)','تب'],
+ stdDose:'هر ۶ تا ۸ ساعت، ۱ قرص ۲۰۰ تا ۴۰۰ میلی‌گرم',freqCode:'h8',meal:'after',maxDose:'بدون نسخه حداکثر ۱۲۰۰ میلی‌گرم در شبانه‌روز',
+ howTo:'حتماً بعد از غذا یا همراه یک لیوان شیر مصرف شود تا معده آسیب نبیند؛ با آب فراوان.',
+ side:['سوءهاضمه، سوزش معده','احتباس مایعات و ورم','به‌ندرت زخم معده با مصرف طولانی'],
+ warn:['زخم معده فعال، نارسایی کلیه، بیماری قلبی پیشرفته و سه‌ماهه سوم بارداری ممنوع','در فشار خون کنترل‌نشده احتیاط','در دهیدراتاسیون (اسهال/استفراغ شدید) موقتاً قطع شود'],
+ interact:['آسپرین و وارفارین (خطر خونریزی)','مهارکننده ACE و دیورتیک‌ها','لیتیوم و متوترکسات'],
+ preg:'خصوصاً سه‌ماهه سوم ممنوع؛ با پزشک.',
+ storage:'دمای اتاق',
+ missed:'فقط در صورت نیاز مصرف می‌شود؛ دوز فراموش‌شده را رد کنید.',
+ tips:['ژل موضعی برای درد موضعی، بار گوارشی کمتری دارد']},
+{id:'diclo',fa:'دیکلوفناک',en:'Diclofenac',aliases:['دیکلوفناک','diclofenac','ولتارن'],forms:['قرص','شیاف','ژل'],strengths:['25','50'],cat:'ضدالتهاب غیراستروئیدی (NSAID)',
+ use:['درد مفصلی و عضلانی، کمردرد، آرتروز'],
+ stdDose:'۲ تا ۳ بار در روز، ۱ قرص ۲۵ تا ۵۰ میلی‌گرم',freqCode:'tid',meal:'after',maxDose:'طبق دستور پزشک (معمولاً تا ۱۵۰ میلی‌گرم/روز)',
+ howTo:'بعد از غذا؛ قرص را نجوید. کوتاه‌ترین دوره ممکن.',
+ side:['سوءهاضمه','سرگیجه','افزایش فشار خون با مصرف طولانی'],
+ warn:['زخم معده، بیماری قلبی-عروقی، نارسایی کلیه','رانندگی در صورت سرگیجه'],
+ interact:['آسپرین، وارفارین','ضدافسردگی‌های SSRI (خطر خونریزی)','ضدفشارخون‌ها'],
+ preg:'ممنوع در سه‌ماهه سوم؛ سایر ماه‌ها با پزشک.',
+ storage:'دمای اتاق؛ شیاف در یخچال',
+ missed:'رد کنید و دوبرابر نکنید.',
+ tips:['هم‌زمان با اومپرازول، حفاظت معده بهتر است (با نظر پزشک)']},
+{id:'aspirin',fa:'آسپرین کم‌دوز',en:'Aspirin 81 mg',aliases:['آسپرین','aspirin','اسپیرین'],forms:['قرص'],strengths:['80','81','325'],cat:'ضدپلاکت / مسکّن',
+ use:['پیشگیری از لخته در بیماران قلبی و سکته (دوز ۸۱)','مسکّن و تب‌بر (دوز معمولی)'],
+ stdDose:'روزی یک بار، ۱ قرص ۸۱ میلی‌گرم، ساعت ثابت (معمولاً شب)',freqCode:'qhs',meal:'after',maxDose:'طبق دستور پزشک',
+ howTo:'بعد از شام یا قبل از خواب با آب فراوان؛ قرص را نجوید مگر نوع جویدنی.',
+ side:['سوءهاضمه','کبودی و خونریزی آسان‌تر','صدای وزوز گوش در دوز بالا'],
+ warn:['قبل از هر جراحی یا کار دندان‌پزشکی، ۵ تا ۷ روز قطع/ادامه را فقط پزشک تعیین می‌کند','در ۳ ماهه آخر بارداری ممنوع','زخم معده فعال'],
+ interact:['ایبوپروفن و سایر NSAID (اثر ضدپلاکت را کم می‌کند — فاصله بدهید)','وارفارین','متوترکسات'],
+ preg:'با پزشک؛ سه‌ماهه سوم ممنوع (به‌جز موارد خاص پزشکی).',
+ storage:'دمای اتاق، درب بسته (بو گرفتن = خرابی)',
+ missed:'روزی یک‌بار است؛ اگر فراموش شد فردا ادامه دهید، دوبرابر نکنید.',
+ tips:['اگر دندان‌پزشکی اورژانس دارید وضعیت مصرف را حتماً بگویید']},
+{id:'ator',fa:'آتورواستاتین',en:'Atorvastatin',aliases:['آتورواستاتین','atorvastatin','لیپیتور'],forms:['قرص'],strengths:['10','20','40'],cat:'کاهنده چربی خون (استاتین)',
+ use:['کاهش LDL (چربی بد) و پیشگیری از حوادث قلبی-مغزی'],
+ stdDose:'روزی یک بار، ۱ قرص، معمولاً شب‌ها',freqCode:'qhs',meal:'any',maxDose:'طبق دستور پزشک',
+ howTo:'ساعت ثابت شب؛ با غذا یا بدون غذا. میوه گریپ‌فروت و آب آن ممنوع است.',
+ side:['درد و ضعف عضلانی (در صورت شدید/ادامه‌دار به پزشک بگویید)','تغییر خفیف آنزیم کبدی در آزمایش'],
+ warn:['درد عضلانی شدید یا ادرار تیره = تماس فوری','در بارداری و شیردهی ممنوع','آزمایش چربی و آنزیم کبدی دوره‌ای'],
+ interact:['گریپ‌فروت','آنتی‌بیوتیک‌های ماکرولید (آزیترومایسین/اریترومایسین)','سایکلوسپورین و فنیتوئین'],
+ preg:'ممنوع در بارداری و شیردهی.',
+ storage:'دمای اتاق',
+ missed:'اگر شب فراموش شد، صبح رد کنید و شب بعد ادامه دهید؛ دوبرابر نکنید.',
+ tips:['قرص‌های کلسیم/آهن را با فاصله بدهید (تداخل جذب ندارد ولی نظم مصرف بهتر حفظ می‌شود)']},
+{id:'losar',fa:'لوزارتان',en:'Losartan',aliases:['لوزارتان','losartan'],forms:['قرص'],strengths:['25','50','100'],cat:'ضدفشارخون (مهارکننده گیرنده آنژیوتانسین)',
+ use:['کنترل فشار خون بالا','محافظت کلیه در برخی بیماران دیابتی'],
+ stdDose:'روزی یک بار، ۱ قرص ۲۵ تا ۱۰۰ میلی‌گرم (طبق نسخه)',freqCode:'qd',meal:'any',maxDose:'طبق دستور پزشک',
+ howTo:'هر روز ساعت ثابت (صبح رایج است)؛ قطع خودسرانه ممنوع. در استفراغ/اسهال شدید و دهیدراتاسیون با پزشک مشورت کنید.',
+ side:['سرگیجه (مخصوصاً دوزهای بالا)','سرفه خشک (کمتر از مهارکننده ACE)','افزایش پتاسیم'],
+ warn:['بارداری ممنوع','مکمل پتاسیم و نمک‌های جایگزین فقط با نظر پزشک','آزمایش کراتینین و پتاسیم دوره‌ای'],
+ interact:['مکمل پتاسیم، اسپیرونولاکتون','NSAIDها (کاهش اثر، آسیب کلیه)','لیتیوم'],
+ preg:'ممنوع در بارداری.',
+ storage:'دمای اتاق',
+ missed:'به‌محض یادآوری در همان روز؛ اگر روز گذشت، فردا ادامه دهید.',
+ tips:['فشار را هفته‌ای چند بار در خانه ثبت کنید و به ویزیت بیاورید']},
+{id:'metop',fa:'متوپرولول',en:'Metoprolol',aliases:['متوپرولول','metoprolol','متوپرول'],forms:['قرص'],strengths:['25','50','100'],cat:'بتابلاکر (کنترل ضربان و فشار)',
+ use:['کنترل فشار خون، ضربان سریع قلب، آنژین و بعد از انفارکتوس'],
+ stdDose:'یک یا دو بار در روز، ۱ قرص ۲۵ تا ۱۰۰ میلی‌گرم (طبق نسخه)',freqCode:'bid',meal:'after',maxDose:'طبق دستور پزشک',
+ howTo:'بعد از غذا؛ قطع ناگهانی ممنوع (باید تدریجی با پزشک قطع شود). نبض خود را گاهی بشمارید و کمتر از ۵۵ گزارش دهید.',
+ side:['خستگی، سردی دست و پا','ضربان کند','کابوس‌های شبانه (نادر)'],
+ warn:['آسم و COPD شدید با احتیاط/منع','دیابت: علائم قند پایین ممکن است پنهان شود','قبل از آزمایش‌های تیروئید پزشک را مطلع کنید'],
+ interact:['وراپامیل/دیلیتیازم','دیگوکسین','انسولین و قرص‌های قند'],
+ preg:'فقط با تجویز پزشک.',
+ storage:'دمای اتاق',
+ missed:'به‌محض یادآوری؛ نزدیک دوز بعدی رد کنید؛ هرگز قطع ناگهانی نکنید.',
+ tips:['بلند شدن ناگهانی از تخت را آهسته انجام دهید']},
+{id:'metf',fa:'متفرمین',en:'Metformin',aliases:['متفرمین','metformin','گلوکوفاژ'],forms:['قرص'],strengths:['500','1000'],cat:'ضددیابت خوراکی (بیگوانید)',
+ use:['کنترل قند خون در دیابت نوع ۲','در سندرم تخمدان پلی‌کیستیک با نظر پزشک'],
+ stdDose:'یک تا دو بار در روز همراه غذا، ۵۰۰ تا ۱۰۰۰ میلی‌گرم (طبق نسخه)',freqCode:'bid',meal:'with',maxDose:'معمولاً تا ۲۰۰۰-۲۵۵۰ میلی‌گرم در شبانه‌روز',
+ howTo:'همراه یا بعد از غذا تا تهوع کم شود؛ قرص را نجوید. در روز سی‌تی‌اسکن/آنژیوگرافی با ماده حاجب، دارو را طبق دستور پزشک ۴۸ ساعت قطع کنید.',
+ side:['تهوع و اسهال در هفته‌های اول (معمولاً گذرا)','طعم فلزی','کاهش جذب ویتامین B12 در مصرف درازمدت'],
+ warn:['در نارسایی کلیه پیشرفته منع دارد','در قند پایین شدید یا بیماری حاد با پزشک هم‌اهنگ کنید','از دست دادن هوشیاری/جراحی: پزشک را مطلع کنید'],
+ interact:['ماده حاجب یددار (خطر اسیدوز لاکتیک)','الکل','دیورتیک‌ها و کورتون‌ها (کنترل قند سخت‌تر)'],
+ preg:'فقط با تجویز پزشک (در PMOC رایج است).',
+ storage:'دمای اتاق',
+ missed:'به‌محض یادآوری همراه غذا؛ اگر دوز بعدی نزدیک است رد کنید و دوبرابر نکنید.',
+ tips:['قند را ثبت کنید؛ در تب و بیماری‌های حاد برنامه را با پزشک بچینید']},
+{id:'glib',fa:'گلی‌بنکلامید',en:'Glibenclamide',aliases:['گلی بنکلامید','glibenclamide','گلیبورید'],forms:['قرص'],strengths:['5'],cat:'ضددیابت خوراکی (سولفونیل‌اوره)',
+ use:['دیابت نوع ۲ در کنار رژیم غذایی'],
+ stdDose:'روزی یک بار صبح، با صبحانه یا کمی قبل از آن',freqCode:'qd',meal:'before',maxDose:'طبق دستور پزشک',
+ howTo:'هرگز با معده خالی نخورید و وعده صبحانه را حذف نکنید (خطر قند پایین). علائم قند پایین (لرز، تعریق، تپش) = خوردن قند و اطلاع به پزشک.',
+ side:['قند پایین (هیپوگلیسمی)','افزایش وزن خفیف'],
+ warn:['نارسایی کلیه/کبدی با احتیاط','در روزهای ناشتایی (آزمایش یا عمل) با پزشک هم‌اهنگ کنید','سالمندان با احتیاط'],
+ interact:['آسپرین، وارفارین، NSAID (تشدید هیپوگلیسمی)','الکل','بتابلاکرها (پنهان‌شدن علائم)'],
+ preg:'معمولاً با نظر پزشک در موارد خاص.',
+ storage:'دمای اتاق',
+ missed:'اگر صبحانه خورده نشده، آن دوز را رد کنید؛ دوبرابر نکنید.',
+ tips:['همیشه چند حبه قند یا آب‌میوه در کیف داشته باشید']},
+{id:'omep',fa:'اومپرازول',en:'Omeprazole',aliases:['اومپرازول','omeprazole','اُمپرازول'],forms:['کپسول'],strengths:['20','40'],cat:'کاهنده اسید معده (پروتون‌پمپ اینهیبیتور)',
+ use:['رفلاکس معده به مری، زخم معده و دوازدهه، سوءهاضمه'],
+ stdDose:'روزی یک بار، ۱ کپسول ۲۰ میلی‌گرم، نیم ساعت قبل از صبحانه',freqCode:'ac30',meal:'before',maxDose:'طبق دستور پزشک',
+ howTo:'با معده خالی، ۳۰ دقیقه قبل از صبحانه، با آب (بدون شیر). کپسول را نجوید و باز نکنید؛ محتویات را می‌توان روی پوره ریخت اگر بلع سخت است.',
+ side:['سردرد، اسهال یا یبوست گذرا','نفخ'],
+ warn:['مصرف ممتد (بیش از ۸ هفته) فقط با نظر پزشک','کلسیم/B12 در مصرف طولانی کاهش می‌شود'],
+ interact:['کلوپیدوگرل (اثر کم می‌شود — پنتوپرازول جایگزین بهتر)','کتوکنازول و ایتراکونازول (فاصله ۲ ساعت)','وارفارین'],
+ preg:'فقط با تجویز پزشک.',
+ storage:'دمای اتاق، دور از رطوبت',
+ missed:'اگر صبحانه رد شده، هر وقت یادتان آمد مصرف کنید و فردا قبل از صبحانه ادامه دهید.',
+ tips:['بلند کردن سر تخت ۱۵ سانت و پرهیز از خواب بلافاصله بعد از غذا، اثر درمان را چند برابر می‌کند']},
+{id:'warfarin',fa:'وارفارین',en:'Warfarin',aliases:['وارفارین','warfarin','کومادین'],forms:['قرص'],strengths:['1','3','5'],cat:'ضدانعقاد (رقیق‌کننده خون)',
+ use:['پیشگیری از لخته در فیبریلاسیون، دریچه مصنوعی، ترومبوز وریدی'],
+ stdDose:'روزی یک بار، ساعت ثابت (معمولاً عصر/شب)، دوز دقیقاً طبق آخرین آزمایش INR',freqCode:'qhs',meal:'any',maxDose:'فقط طبق دستور پزشک و آزمایش INR',
+ howTo:'ساعت مصرف را هرگز تغییر ندهید؛ مقدار سبزیجات برگ‌سبز (اسفناج، کلم) را «ثابت» نگه دارید نه حذف. آزمایش INR طبق تقویم پزشک.',
+ side:['خونریزی: لثه، بینی، کبودی وسیع، ادرار قرمز/مدفوع سیاه (فوراً اطلاع)'],
+ warn:['هر داروی جدید (حتی گیاهی و مسکّن) را قبل از مصرف با پزشک/داروخانه چک کنید','دوران بارداری ممنوع','ضربه سر = ارزیابی فوری'],
+ interact:['ASA و NSAID و دیکلوفناک','آنتی‌بیوتیک‌های متعدد','سبزیجات ویتامین K دار زیاد و ناگهانی، جینسینگ، جینکو'],
+ preg:'ممنوع در بارداری.',
+ storage:'دمای اتاق',
+ missed:'اگر همان شب یادتان آمد مصرف کنید؛ اگر روز بعد یادتان آمد، هرگز دو قرص نخورید — فقط INR را اطلاع دهید.',
+ tips:['کارت «وارفارین مصرف می‌کنم» را همیشه همراه داشته باشید']},
+{id:'lora',fa:'لوراتادین',en:'Loratadine',aliases:['لوراتادین','loratadine'],forms:['قرص','شربت'],strengths:['10'],cat:'ضدحساسیت (آنتی‌هیستامین نسل ۲)',
+ use:['آلرژی فصلی، عطسه و آبریزش بینی، کهیر'],
+ stdDose:'روزی یک بار، ۱ قرص ۱۰ میلی‌گرم',freqCode:'qd',meal:'any',maxDose:'۱ قرص در شبانه‌روز',
+ howTo:'با/بدون غذا؛ معمولاً خواب‌آلودی ندارد ولی واکنش فردی متفاوت است.',
+ side:['سردرد خفیف','خشکی دهان'],
+ warn:['نارسایی کبدی با احتیاط','اگر نتیجه نداد بیشتر از دوز توصیه‌شده مصرف نکنید'],
+ interact:['الکل (خواب‌آلودی)','سایر آنتی‌هیستامین‌ها'],
+ preg:'فقط با نظر پزشک.',
+ storage:'دمای اتاق',
+ missed:'رد کنید و فردا ادامه دهید.',
+ tips:['برای آلرژی، شروع چند روز قبل از فصل حساسیت مؤثرتر است']},
+{id:'salb',fa:'سالبوتامول اسپری',en:'Salbutamol inhaler',aliases:['سالبوتامول','ونتولین','salbutamol','albuterol'],forms:['اسپری استنشاقی','راه‌حل نبولایزر'],strengths:['100 mcg/puff'],cat:'گشادکننده برونش سریع‌اثر',
+ use:['تنگی نفس حاد آسم و برانکواسپاسم'],
+ stdDose:'۲ پاف، هر ۴ تا ۶ ساعت در صورت نیاز',freqCode:'prn',meal:'any',maxDose:'بیش از ۸ پاف در روز = مراجعه به پزشک',
+ howTo:'اسپری را تکان دهید؛ بازدم کامل، سپس نیم‌دم؛ حین اسپری آرام و عمیق دم بکشید، ۵ تا ۱۰ ثانیه نگه دارید؛ بین دو پاف ۳۰ تا ۶۰ ثانیه فاصله. بعد از مصرف دهان را آب‌کشی کنید.',
+ side:['تپش قلب، لرزش دست','سردرد'],
+ warn:['اگر اسپری بیش از حد معمول لازم شد یعنی آسم کنترل نشده = ویزیت فوری','تاری دید/درد قفسه سینه شدید = اورژانس'],
+ interact:['بتابلاکرها (متوپرولول) اثر را کم می‌کنند','دیورتیک‌ها (پتاسیم پایین‌تر)'],
+ preg:'با نظر پزشک؛ در آسم بارداری درمان ضروری است.',
+ storage:'دمای اتاق؛ محفظه فشار در آتش نزدیک نکنید',
+ missed:'داروی «در صورت نیاز» است؛ برنامه پیشگیرانه شما (اسپری کورتونی) را فراموش نکنید.',
+ tips:['اسپری رزرو (آیروچمبر) در کودکان و حمله‌های شدید مؤثرتر است']},
+{id:'bromhex',fa:'بروم‌هکستین',en:'Bromhexine',aliases:['بروم هکستین','برونکالین','bromhexine'],forms:['قرص','شربت'],strengths:['8'],cat:'خلط‌آور (موکولیتیک)',
+ use:['رفع خلط در برونشیت و سرفه‌های خلط‌دار'],
+ stdDose:'۳ بار در روز، ۱ قرص ۸ میلی‌گرم بعد از غذاها',freqCode:'tid',meal:'after',maxDose:'طبق دستور پزشک',
+ howTo:'بعد از وعده‌های غذایی؛ آب فراوان بنوشید تا خلط روان شود. با سرفه خشک بی‌فایده است.',
+ side:['تهوع خفیف','دل‌درد'],
+ warn:['زخم معده با احتیاط','هم‌زمان با داروی سرفه‌خشک‌آور (دکسترومتورفان) توصیه نمی‌شود مگر با نظر پزشک'],
+ interact:['داروهای سرفه خشک'],
+ preg:'سه‌ماهه اول توصیه نمی‌شود؛ با پزشک.',
+ storage:'دمای اتاق؛ شربت طبق بسته‌بندی',
+ missed:'رد کنید و ادامه دهید.',
+ tips:['بخار آب گرم و مایعات گرم اثر خلط‌آوری را تقویت می‌کند']},
+{id:'ferros',fa:'فروس‌سولفات (قطره/قرص آهن)',en:'Ferrous sulfate',aliases:['فروس سولفات','آهن','ferrous sulfate','ferrous'],forms:['قطره','قرص','شربت'],strengths:['40 mg/mL','100'],cat:'مکمل آهن',
+ use:['کم‌خونی فقر آهن و آنمی'],
+ stdDose:'روزی یک یا دو بار (طبق آزمایش و نسخه)',freqCode:'qd',meal:'before',maxDose:'طبق دستور پزشک',
+ howTo:'با معده خالی همراه آب پرتقال/ویتامین C جذب بهتری دارد؛ اگر معده ناراحت شد با کمی غذا. از چای، قهوه، لبنیات و تخم‌مرغ تا ۲ ساعت بعد فاصله بگذارید. تیره‌شدن مدفوع طبیعی است.',
+ side:['تهوع، یبوست، تیره‌شدن مدفوع (بی‌خطر)','دل‌درد'],
+ warn:['دوز و مدت را آزمایش‌محور ادامه دهید','دور از دسترس کودکان (مسمومیت شدید)'],
+ interact:['چای/قهوه/کلسیم/لبنیات (فاصله ۲ ساعت)','لووتیروکسین (فاصله ۴ ساعت)','آنتی‌اسیدها'],
+ preg:'در بارداری معمولاً تجویز می‌شود.',
+ storage:'قطره در ظرف دربسته تیره؛ برخی قطره‌ها نیازی به یخچال ندارند — طبق جعبه',
+ missed:'به‌محض یادآوری؛ دوبرابر نکنید.',
+ tips:['قطره را با نی به عقب دهان بریزید تا دندان‌ها لکه نگیرند']},
+{id:'folic',fa:'فولیک‌اسید',en:'Folic acid',aliases:['فولیک اسید','folic acid','اسید فولیک'],forms:['قرص'],strengths:['1','5'],cat:'ویتامین B (فولات)',
+ use:['پیشگیری نقص لوله عصبی در بارداری، کم‌خونی مگالوبلاستیک'],
+ stdDose:'روزی یک قرص ۱ تا ۵ میلی‌گرم',freqCode:'qd',meal:'any',maxDose:'طبق دستور پزشک',
+ howTo:'ساعت ثابت؛ با/بدون غذا.',
+ side:['به‌ندرت تهوع'],
+ warn:['در کم‌خونی B12 خالص، تجویز بدون درمان B12 علائم عصبی را می‌پوشاند'],
+ interact:['فنی‌توئین (سطح کاهش می‌یابد)','تری‌متوپریم'],
+ preg:'در بارداری تجویز استاندارد است.',
+ storage:'دمای اتاق',
+ missed:'فردا ادامه دهید.',
+ tips:['در سه‌ماهه اول اهمیت بیشتری دارد؛ قرص را با شروع برنامه بارداری شروع کنید']},
+{id:'vitd',fa:'ویتامین D3',en:'Vitamin D3',aliases:['ویتامین d','ویتامین دی','vitamin d','cholecalciferol','کلسی‌فرول'],forms:['قرص ژله‌ای','قطره','آمپول'],strengths:['50000 IU (ماهانه/هفتگی)','1000 IU'],cat:'مکمل ویتامین',
+ use:['کمبود ویتامین D، پوکی استخوان، سلامت استخوان'],
+ stdDose:'معمولاً ۵۰۰۰۰ واحد هفته‌ای یا ماهانه طبق آزمایش و نسخه',freqCode:'wk',meal:'with',maxDose:'فقط طبق آزمایش؛ خودسرانه زیاد نکنید',
+ howTo:'با یک وعده غذایی حاوی چربی (شام) جذب بهتری دارد؛ روز مشخص هفته را ثابت نگه دارید.',
+ side:['در دوزهای خیلی بالا: تهوع، ضعف، بالا رفتن کلسیم'],
+ warn:['سطح خونی (25-OH-D) را آزمایش کنید','هم‌زمان با کلسیم زیاد، مراقب سنگ کلیه باشید'],
+ interact:['کورتون‌ها اثر را کم می‌کنند','اورلیستات و برخی ضدتشنج‌ها جذب را کم می‌کنند'],
+ preg:'طبق دستور پزشک (معمولاً توصیه می‌شود).',
+ storage:'دمای اتاق',
+ missed:'در همان هفته جبران کنید؛ دوبرابر نکنید.',
+ tips:['۱۵ تا ۲۰ دقیقه آفتاب مستقیم روی دست و صورت، در کنار مکمل کمک می‌کند']},
+{id:'calD',fa:'کلسیم + ویتامین D',en:'Calcium-D',aliases:['کلسیم','calcium','کلسیم دی'],forms:['قرص جویدنی','قرص'],strengths:['500+200'],cat:'مکمل',
+ use:['تأمین کلسیم در پوکی استخوان، بارداری و کمبود مصرف غذایی'],
+ stdDose:'یک یا دو بار در روز همراه غذا',freqCode:'bid',meal:'with',maxDose:'طبق دستور پزشک (معمولاً کل کلسیم روزانه ≤ ۲۰۰۰ میلی‌گرم)',
+ howTo:'با غذا؛ از چای/قهوه فاصله بیندازید؛ با قرص آهن هم‌زمان نخورید (فاصله ۲ ساعت).',
+ side:['یبوست، نفخ'],
+ warn:['سنگ‌ساز کلیه: آب فراوان','نارسایی کلیه با احتیاط'],
+ interact:['آهن، لووتیروکسین، تتراسایکلین‌ها (فاصله لازم)','تیازیدها'],
+ preg:'معمولاً مجاز.',
+ storage:'دمای اتاق',
+ missed:'رد کنید و ادامه دهید.',
+ tips:['قرص جویدنی بعد از غذا کمی آب بنوشید']},
+{id:'alpraz',fa:'آلپرازولام',en:'Alprazolam',aliases:['آلپرازولام','alprazolam','زاناکس'],forms:['قرص'],strengths:['0.25','0.5','1'],cat:'بنزودیازپین (ضداضطراب)',
+ use:['اضطراب شدید و حملات پانیک، کوتاه‌مدت'],
+ stdDose:'دقیقاً طبق نسخه پزشک (معمولاً شب‌ها یا طبق نیاز کنترل‌شده)',freqCode:'qhs',meal:'any',maxDose:'فقط دوز تجویزی؛ افزایش خودسرانه خطرناک است',
+ howTo:'فقط با نسخه و زیر نظر پزشک؛ قطع ناگهانی ممنوع (باید پله‌ای کم شود). بعد از مصرف رانندگی و کار با ماشین‌آلات ممنوع.',
+ side:['خواب‌آلودگی، کندی واکنش','حافظه گذرا','با مصرف درازمدت: وابستگی'],
+ warn:['با الکل و افیون‌ها کشنده است','افسردگی با افکار خودکشی: فوراً پزشک','مصرف بیش از ۲ تا ۴ هفته بازنگری با پزشک'],
+ interact:['الکل، اپیوئیدها، آنتی‌هیستامین خواب‌آور','ضدافسردگی‌ها (تشدید آرام‌بخشی)'],
+ preg:'منع دارد؛ با پزشک.',
+ storage:'قفل‌شده و دور از دسترس کودکان',
+ missed:'در صورت نیاز مصرف نکنید؛ فقط طبق برنامه پزشک.',
+ tips:['اگر نیم‌قرص تجویز شده، قرص‌های شکستنی استفاده کنید']}
+];
+/* ====== ابزارهای پایه ====== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FA_D='۰۱۲۳۴۵۶۷۸۹', AR_D='٠١٢٣٤٥٦٧٨٩';
+const toFa=n=>String(n).replace(/\d/g,d=>FA_D[+d]);
+const toEn=s=>String(s??'').replace(/[۰-۹]/g,d=>FA_D.indexOf(d)).replace(/[٠-٩]/g,d=>AR_D.indexOf(d));
+const norm=s=>toEn(String(s??'')).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').replace(/ۀ/g,'ه').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();
+const pad2=n=>String(n).padStart(2,'0');
+const HHMM=t=>pad2(Math.floor(t))+':'+pad2(Math.round((t-Math.floor(t))*60));
+const fmtT=t=>toFa(HHMM(t));
+const dKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate())};
+const fmtD=d=>new Date(d).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'});
+const fmtDW=d=>new Date(d).toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'});
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const atTime=(day,h)=>{const x=new Date(day);x.setHours(Math.floor(h),Math.round((h-Math.floor(h))*60),0,0);return x};
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+const MEAL_FA={any:'با یا بدون غذا',after:'بعد از غذا',before:'قبل از غذا',with:'همراه غذا',ac30:'۳۰ دقیقه قبل از غذا'};
+const drugById=id=>S.drugs.find(d=>d.id===id);
+function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),4200)}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.9);o.start();o.stop(a.currentTime+.9)}catch(e){}}
+function openModal(html){$('#modalBox').innerHTML=html;$('#modalBack').classList.remove('hidden')}
+function closeModal(){$('#modalBack').classList.add('hidden');$('#modalBox').innerHTML=''}
+$('#modalBack')&&$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});
+
+/* ====== ذخیره‌سازی ====== */
+const DB_KEY='lv_v3_data_v1';
+let S=null, ME=null; // ME = کاربر جاری
+function seedData(){
+  const drugs=JSON.parse(JSON.stringify(DRUGS));
+  const stocks={}; drugs.forEach((d,i)=>stocks[d.id]=15+((i*17)%40));
+  const users=[
+   {id:'u-admin',role:'admin',name:'مدیر سامانه',user:'admin',pass:'admin123',active:true},
+   {id:'u-dr1',role:'doctor',name:'دکتر سارا کریمی',spec:'متخصص داخلی',user:'dr.karimi',pass:'1234',active:true},
+   {id:'u-dr2',role:'doctor',name:'دکتر رضا محمدی',spec:'متخصص قلب و عروق',user:'dr.mohammadi',pass:'1234',active:true},
+   {id:'u-ph',role:'pharmacy',name:'داروخانه قدس',owner:'خانم مرادی — مسئول فنی',user:'ph.ghadr',pass:'1234',active:true},
+   {id:'u-p1',role:'patient',name:'علی احمدی',age:43,user:'p.ahmadi',pass:'1234',active:true,doctorId:'u-dr1'},
+   {id:'u-p2',role:'patient',name:'مریم رضایی',age:36,user:'p.rezaei',pass:'1234',active:true,doctorId:'u-dr2'}
+  ];
+  const logs=[{t:Date.now()-864e5*2,who:'سیستم',txt:'راه‌اندازی نسخه کاربردی سامانه LabelVoice (بخش‌های آموزشی حذف شد)'}];
+  const S0={v:1,users,drugs,stocks,logs,notifs:[],
+    rxs:[
+     {id:'rx-1001',doctorId:'u-dr1',patientId:'u-p1',createdAt:Date.now()-864e5*2,status:'dispensed',dispensedBy:'u-ph',dispensedAt:Date.now()-864e5*2+36e5*3,note:'برای گلودرد و تب',
+      items:[
+        {drugId:'acet',strength:'500',freq:{type:'h',n:6},perDose:1,form:'قرص',duration:3,meal:'any',note:'در صورت تب یا درد'},
+        {drugId:'amox',strength:'500',freq:{type:'h',n:8},perDose:1,form:'کپسول',duration:7,meal:'after',note:''},
+        {drugId:'bromhex',strength:'8',freq:{type:'t',n:3},perDose:1,form:'قرص',duration:5,meal:'after',note:''}
+      ]},
+     {id:'rx-1002',doctorId:'u-dr2',patientId:'u-p2',createdAt:Date.now()-36e5*5,status:'issued',note:'کنترل فشار خون و چربی',
+      items:[
+        {drugId:'losar',strength:'50',freq:{type:'n',times:[8]},perDose:1,form:'قرص',duration:30,meal:'any',note:'هر روز ساعت ثابت'},
+        {drugId:'ator',strength:'20',freq:{type:'n',times:[21]},perDose:1,form:'قرص',duration:30,meal:'any',note:''},
+        {drugId:'aspirin',strength:'81',freq:{type:'n',times:[21]},perDose:1,form:'قرص',duration:30,meal:'after',note:''}
+      ]}
+    ],
+    events:[]
+  };
+  // تولید و شبیه‌سازی رویدادهای نسخه تحویل‌شده (RX1: دو روز گذشته)
+  const evs=buildEventsFor(S0.rxs[0],atTime(addDays(new Date(),-2),12));
+  evs.forEach(e=>{const t=e.at;
+    if(t<Date.now()-72e5*1){ // گذشته‌های دور
+      if(Math.random()<.85){e.status='taken';e.takenAt=t+9e5}else e.status='missed';
+    }});
+  S0.events=evs;
+  return S0;
+}
+function load(){try{S=JSON.parse(localStorage.getItem(DB_KEY))}catch(e){S=null}
+  if(!S||S.v!==1||!S.drugs){S=seedData();save()}}
+function save(){localStorage.setItem(DB_KEY,JSON.stringify(S))}
+function logAct(txt){S.logs.unshift({t:Date.now(),who:ME?ME.name:'سیستم',txt});S.logs=S.logs.slice(0,300);save()}
+const userById=id=>S.users.find(u=>u.id===id);
+const patients=()=>S.users.filter(u=>u.role==='patient');
+
+/* ====== زمان‌بندی دوز ====== */
+function defaultTimes(freq){
+  if(!freq)return[8];
+  if(freq.type==='h'){const n=freq.n||8,st={4:[6,12,18,0],6:[6,12,18,0],8:[6,14,22],12:[8,20]}[n]||[6,14,22];return st}
+  if(freq.type==='t'){return{1:[8],2:[8,20],3:[7,14,21],4:[7,12,17,22]}[freq.n]||[8,20]}
+  if(freq.type==='n')return freq.times&&freq.times.length?freq.times:[8];
+  if(freq.type==='prn')return[];
+  if(freq.type==='wk')return[20];
+  return[8];
+}
+function freqText(freq){
+  if(!freq)return'—';
+  if(freq.type==='h')return'هر '+toFa(freq.n)+' ساعت';
+  if(freq.type==='t')return toFa(freq.n)+' بار در روز';
+  if(freq.type==='n')return'ساعت‌های '+freq.times.map(fmtT).join(' و ');
+  if(freq.type==='prn')return'در صورت نیاز (طبق دستور)';
+  if(freq.type==='wk')return'هفته‌ای یک بار';
+  return'—';
+}
+function buildEventsFor(rx,startDay){
+  const evs=[];
+  rx.items.forEach((it,ix)=>{
+    const times=defaultTimes(it.freq);
+    if(it.freq&&it.freq.type==='prn')return; // دوز «در صورت نیاز» یادآور خودکار ندارد
+    const dur=Math.min(it.duration||7,60);
+    for(let d=0;d<dur;d++){
+      times.forEach(h=>{
+        evs.push({id:uid('e'),rxId:rx.id,userId:rx.patientId,drugId:it.drugId,strength:it.strength,form:it.form||'قرص',
+          perDose:it.perDose||1,meal:it.meal||'any',itemIx:ix,
+          at:atTime(addDays(startDay,d),h).getTime(),status:'pending',notified:false});
+      });
+    }
+  });
+  return evs;
+}
+function dispenseRx(rx){
+  rx.status='dispensed';rx.dispensedAt=Date.now();rx.dispensedBy=(ME&&ME.id)||'u-ph';
+  const evs=buildEventsFor(rx,new Date());
+  S.events=S.events.filter(e=>e.rxId!==rx.id).concat(evs);
+  rx.items.forEach(it=>{S.stocks[it.drugId]=Math.max(0,(S.stocks[it.drugId]||0)-Math.ceil((it.duration||7)*(defaultTimes(it.freq).length||1)*(it.perDose||1)/10)*10)});
+  save();
+}
+function myEvents(uidv){return S.events.filter(e=>e.userId===uidv).sort((a,b)=>a.at-b.at)}
+function nextDoseOf(uidv){const now=Date.now();return myEvents(uidv).find(e=>e.status==='pending'&&e.at>now-60e3)}
+function adherence(uidv,days=7){
+  const from=Date.now()-days*864e5;
+  const evs=myEvents(uidv).filter(e=>e.at>=from&&e.at<=Date.now()&&(e.status==='taken'||e.status==='missed'||e.status==='skipped'));
+  if(!evs.length)return null;
+  return Math.round(100*evs.filter(e=>e.status==='taken').length/evs.length);
+}
+const rxById=id=>S.rxs.find(r=>r.id===id);
+const rxStatusChip=r=>r.status==='issued'?'<span class="chip chip-warn">در انتظار تحویل داروخانه</span>':r.status==='dispensed'?'<span class="chip chip-ok">تحویل داده شده</span>':'<span class="chip chip-gray">'+esc(r.status)+'</span>';
+
+/* ====== پارسر متن نسخه ====== */
+function findDrugInText(t){
+  let best=null,bl=0;
+  S.drugs.forEach(d=>{
+    [d.fa,d.en,...(d.aliases||[])].forEach(a=>{
+      const an=norm(a);if(an.length<3)return;
+      const ix=t.indexOf(an);
+      if(ix>-1&&an.length>bl){best=d;bl=an.length}
+    });
+  });
+  return best;
+}
+function parseRxText(raw){
+  const lines=String(raw??'').split(/[\n\r]+|[;؛]/).map(l=>norm(l)).filter(l=>l.length>2);
+  const items=[],unknown=[],warns=[];
+  lines.forEach(line=>{
+    const drug=findDrugInText(line);
+    if(!drug){unknown.push(line);return}
+    let m,meal='any',note=[];
+    if(/بعد از غذا/.test(line)){meal='after';note.push('بعد از غذا')}
+    else if(/قبل از غذا|قبل از صبحانه|قبل از وعده|ناشتا|با معده خالی/.test(line)){meal=/نیم ساعت/.test(line)?'ac30':'before';note.push(MEAL_FA[meal])}
+    else if(/همراه غذا|با غذا|همراه شام|با شام|همراه صبحانه|با صبحانه|همراه وعده|با وعده/.test(line)){meal='with';note.push('همراه غذا')}
+    // قدرت دارو
+    let strength=null;
+    m=line.match(/(\d{2,4})\s*(?:mg|میلی ?گرم|میل ?گرم)/);
+    if(m)strength=m[1];
+    if(!strength&&drug.strengths&&drug.strengths.length){
+      const hit=drug.strengths.find(s=>{const n=parseFloat(String(s));return!isNaN(n)&&new RegExp('(?<![0-9.])'+n+'(?![0-9.])').test(line)});
+      if(hit)strength=String(parseFloat(hit));
+    }
+    if(!strength&&(drug.strengths&&drug.strengths.length===1))strength=String(parseFloat(drug.strengths[0]))||drug.strengths[0].split(' ')[0];
+    // فراوانی
+    let freq=null;
+    m=line.match(/هر\s*(\d+)\s*(?:ساعت|س\b)/);
+    if(m)freq={type:'h',n:+m[1]};
+    if(!freq){m=line.match(/(\d+)\s*بار(?:\s*(?:در|در)\s*(?:روز|شبانه روز))?(?:\s*(?:در\s*)?روز)?/);
+      if(m)freq={type:'t',n:Math.min(4,+m[1])}}
+    if(!freq&&/با فاصله\s*(\d+)\s*ساعت/.test(line)){m=line.match(/با فاصله\s*(\d+)\s*ساعت/);freq={type:'h',n:+m[1]}}
+    if(!freq&&/صبح.*(و|و).*شب/.test(line))freq={type:'n',times:[8,20]};
+    if(!freq&&/صبح.*ظهر.*شب/.test(line))freq={type:'n',times:[8,13,20]};
+    if(!freq&&/شب.?ها|شب قبل خواب|قبل از خواب|ق ?خ\b/.test(line))freq={type:'n',times:[21]};
+    if(!freq&&/صبح.?ها/.test(line))freq={type:'n',times:[8]};
+    if(!freq&&/هفته.?(ای)?.*(یک بار|یکبار)/.test(line))freq={type:'wk'};
+    if(!freq&&/روزی یک|روزانه یک|یک بار/.test(line))freq={type:'t',n:1};
+    if(!freq&&/روزانه دو|دو بار/.test(line))freq={type:'t',n:2};
+    if(!freq&&/سه بار|روزانه سه|روزی سه/.test(line))freq={type:'t',n:3};
+    if(!freq&&/چهار بار|روزانه چهار|روزی چهار/.test(line))freq={type:'t',n:4};
+    if(!freq&&/در صورت نیاز/.test(line))freq={type:'prn'};
+    if(!freq){
+      const dc=drug.freqCode;
+      if(dc==='h')freq={type:'h',n:8};else if(dc==='t')freq={type:'t',n:3};
+      else if(dc==='qhs')freq={type:'n',times:[21]};else if(dc==='wk')freq={type:'wk'};
+      else if(dc==='prn')freq={type:'prn'};else if(dc==='ac30')freq={type:'n',times:[7.5]};
+      else if(dc==='bid')freq={type:'t',n:2};else freq={type:'t',n:1};
+      warns.push('فراوانی مصرف برای «'+drug.fa+'» در متن پیدا نشد؛ از الگوی متعارف دارو استفاده شد.');
+    }
+    // مدت
+    let duration=null;
+    m=line.match(/(\d+)\s*روز(?!ی)/);
+    if(m)duration=+m[1];
+    if(!duration){m=line.match(/(\d+)\s*هفته(?!\s*ای)/);if(m)duration=+m[1]*7}
+    if(!duration&&/یک هفته/.test(line))duration=7;
+    if(!duration&&/دو هفته/.test(line))duration=14;
+    if(!duration&&/(یک|۱) ماه/.test(line))duration=30;
+    if(!duration)duration=(drug.freqCode==='wk')?28:7;
+    // تعداد در هر دوز
+    let perDose=1,form=drug.forms[0];
+    m=line.match(/(\d+)\s*(قرص|کپسول|ساشه|پاف|پف|قطره|اسپری|آمپول|ویال|شیاف|قرص جویدنی)/);
+    if(m){perDose=+m[1];form=m[2]}
+    if(perDose===1){
+      const wmap={'یک':1,'دو':2,'سه':3,'چهار':4};
+      m=line.match(/(یک|دو|سه|چهار)\s*(قرص|کپسول|ساشه|پاف|پف|قطره|اسپری|آمپول|ویال|شیاف)/);
+      if(m)perDose=wmap[m[1]];
+    }
+    if(/نصف قرص/.test(line))perDose=.5;
+    items.push({drugId:drug.id,strength:strength||'',freq,perDose,form,duration,meal,note:note.join('، ')});
+  });
+  return{items,unknown,warns};
+}
+
+/* ====== گفتار (TTS) ====== */
+const TTS={rate:1,
+ voices(){try{return speechSynthesis.getVoices()}catch(e){return[]}},
+ faVoice(){return this.voices().find(v=>/^fa|fa-IR|per/i.test(v.lang))},
+ speak(text){
+  if(!('speechSynthesis'in window)){toast('مرورگر شما از خوانش صوتی پشتیبانی نمی‌کند','warn');return}
+  try{speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(String(text).replace(/\s+/g,' ').slice(0,600));
+   const v=this.faVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='fa-IR';
+   u.rate=this.rate;speechSynthesis.speak(u);
+   toast('🔊 خوانش صوتی آغاز شد');
+  }catch(e){toast('خطا در خوانش صوتی','err')}
+ },
+ stop(){try{speechSynthesis.cancel()}catch(e){}}
+};
+
+/* ====== یادآور ====== */
+let bannerEv=null;
+function tickReminders(){
+  if(!ME||ME.role!=='patient')return;
+  const now=Date.now();let changed=false;
+  myEvents(ME.id).forEach(e=>{
+    if(e.status!=='pending')return;
+    const dt=now-e.at;
+    if(dt>1000*60*120){e.status='missed';changed=true}
+    else if(dt>=0&&dt<1000*60*120&&!e.notified){e.notified=true;changed=true;showDoseBanner(e)}
+  });
+  if(changed)save();
+}
+function showDoseBanner(e){
+  bannerEv=e;const d=drugById(e.drugId);
+  $('#rbTitle').textContent='⏰ زمان مصرف: '+d.fa;
+  $('#rbText').textContent=(e.strength?toFa(e.strength)+' میلی‌گرم — ':'')+(e.perDose?toFa(e.perDose)+' '+e.form+' — ':'')+MEAL_FA[e.meal]+' | نسخه دکتر '+(userById(rxById(e.rxId).doctorId)||{}).name;
+  $('#remindBanner').classList.remove('hidden');
+  beep();
+  if(window.Notification&&Notification.permission==='granted'){
+    try{new Notification('⏰ زمان مصرف '+d.fa,{body:(e.perDose?toFa(e.perDose)+' '+e.form+' — ':'')+MEAL_FA[e.meal]})}catch(err){}
+  }
+}
+$('#rbTaken')&&$('#rbTaken').addEventListener('click',()=>{if(bannerEv){setDoseStatus(bannerEv.id,'taken');bannerEv=null}$('#remindBanner').classList.add('hidden')});
+$('#rbClose')&&$('#rbClose').addEventListener('click',()=>{$('#remindBanner').classList.add('hidden')});
+function setDoseStatus(id,st){
+  const e=S.events.find(x=>x.id===id);if(!e)return;
+  e.status=st;if(st==='taken')e.takenAt=Date.now();
+  save();toast(st==='taken'?'✅ ثبت شد: مصرف شد':st==='skipped'?'ثبت شد: مصرف نشد':'ثبت شد',st==='missed'?'warn':'ok');
+  if(ME&&ME.role==='patient')route();
+}
+setInterval(tickReminders,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickReminders()});
+
+/* ====== دستیار پرسش و پاسخ ====== */
+let lastDrug=null;
+function drugOf(t){const d=findDrugInText(t);if(d)lastDrug=d;return d}
+function activeMeds(uidv){
+  const rxs=S.rxs.filter(r=>r.patientId===uidv&&r.status==='dispensed');
+  const out=[];rxs.forEach(r=>r.items.forEach(it=>out.push({rx:r,item:it})));
+  return out;
+}
+function answer(qraw){
+  const q=norm(qraw);
+  const d=drugOf(qraw)||null;
+  const med=lastDrug;
+  const D=d||med;
+  const p=(s)=>'💊 '+s;
+  if(!q)return'سؤال خود را بنویسید.';
+  if(/سلام|درود/.test(q)&&q.length<20)return'سلام! من دستیار دارویی LabelVoice هستم. می‌توانم درباره نحوه مصرف، دوز، عوارض، تداخل، فراموشی دوز و داروهای فعال شما راهنمایی کنم.';
+  if(/یادآور|یاداور|بیدار|اعلان|نوتیف/.test(q))
+   return'🔔 یادآور دارو:\nوقتی داروخانه نسخه شما را تحویل دهد، برنامه مصرف شما ساخته می‌شود. در ساعت‌های مقرر، بنر یادآور و صدا فعال می‌شود و اگر اجازه نوتیفیکیشن داده باشید، پیام سیستمی هم می‌آید.\nبرای فعال‌سازی: بخش «تنظیمات» ← دکمه «فعال‌سازی نوتیفیکیشن».';
+  if(/دوربین|عکس|اسکن|بگیرم/.test(q))
+   return'📷 اسکن دارو: در بخش «اسکن دارو با دوربین» از جعبه دارو عکس بگیرید، سپس نام/قدرت دارو را تأیید کنید. سامانه اطلاعات روی بسته را از بانک دارو می‌خواند و با نسخه دکتر شما تطبیق می‌دهد و دوز مخصوص شما را می‌گوید.';
+  if(/فراموش|یادم رفت|جَا گذاشتم|جا گذاشتم/.test(q))
+   return(D?'اگر دوز «'+D.fa+'» را فراموش کردید:\n'+D.missed:'دوز کدام دارو فراموش شد؟ نام دارو را بنویسید (مثلاً: فراموش کردم استامینوفن بخورم).');
+  if(/عوارض/.test(q))
+   return(D?p('عوارض احتمالی '+D.fa+':\n• '+D.side.join('\n• ')):'نام دارو را ذکر کنید تا عوارض آن را بگویم.');
+  if(/تداخل|همزمان|هم زمان|باهم/.test(q))
+   return(D?p('تداخل‌های مهم '+D.fa+':\n• '+D.interact.join('\n• ')):'بنویسید چه داروهایی با هم مصرف می‌کنید؛ مثلاً: «آسپرین و ایبوپروفن با هم؟»');
+  if(/الکل/.test(q))
+   return(D?(D.id==='metron'?'⛔ '+D.fa+' با الکل مطلقاً ممنوع است حتی دهان‌شویه الکلی.':'الکل با '+D.fa+' توصیه نمی‌شود'+(D.id==='acet'?' (خطر آسیب کبدی)':'')+'.'):'الکل با اکثر داروها (به‌ویژه مترونیدازول، استامینوفن، آلپرازولام) ممنوع یا پرخطر است.');
+  if(/رانندگی|ماشین/.test(q))
+   return(D?(D.id==='alpraz'||D.id==='metron'?'⛔ بعد از مصرف '+D.fa+' تا اثرگذاری کامل رانندگی نکنید.':'عموماً '+D.fa+' مانع رانندگی نیست؛ اگر سرگیجه یا خواب‌آلودگی دارید رانندگی نکنید.'):'اگر بعد از دارو سرگیجه یا خواب‌آلودی دارید رانندگی نکنید؛ نام دارو را بگویید تا دقیق بگویم.');
+  if(/باردار|حامله|شیرده/.test(q))
+   return(D?p('در بارداری و شیردهی:\n'+D.preg):'نام دارو را بنویسید تا وضعیت بارداری/شیردهی آن را بگویم. در هر حال تصمیم نهایی با پزشک شماست.');
+  if(/نگهدار|نگه دارم|یخچال|جای امن|انبار/.test(q))
+   return(D?p('نگهداری '+D.fa+':\n'+D.storage+' — دور از دسترس کودکان.'):'نام دارو را بنویسید تا نگهداری آن را بگویم.');
+  if(/غذا|ناشتا|معده خالی|قبل غذا|بعد غذا/.test(q))
+   return(D?p('رابطه '+D.fa+' با غذا:\n'+D.howTo):'نام دارو را بنویسید.');
+  if(/چرا|برای چی|فایده|کاربرد|هدف|جه/.test(q)&&D)
+   return p('کاربرد '+D.fa+' ('+D.cat+'):\n• '+D.use.join('\n• '));
+  if(/چقدر|چند|دوز|مقدار|میزان/.test(q))
+   return(D?p('دوز استاندارد بزرگسالان برای '+D.fa+':\n'+D.stdDose+'\n'+D.maxDose):'نام دارو را بنویسید تا دوز آن را بگویم؛ یا از نسخه فعال خود بپرسید.');
+  if(/چگونه|چطور|نحوه|نوع مصرف|کی بخورم|چه زمانی|ساعت/.test(q))
+   return(D?p('نحوه مصرف '+D.fa+':\n'+D.howTo+'\n⏰ '+D.stdDose):'');
+  if(D)
+   return p(D.fa+' ('+D.en+') — '+D.cat+'\nدوز متعارف: '+D.stdDose+'\n'+D.howTo);
+  // درباره داروهای فعال من
+  const my=activeMeds(ME&&ME.id);
+  if(my.length&&/داروهام|داروهای من|برنامه|برنامم|کدوم دارو/.test(q))
+   return'🗂 داروهای فعال شما:\n'+my.map(m=>'• '+drugById(m.item.drugId).fa+' — '+freqText(m.item.freq)+(m.item.meal!=='any'?' ('+MEAL_FA[m.item.meal]+')':'')).join('\n');
+  return'پاسخ روشنی برای این سؤال در بانک دارو ندارم. 🙏 می‌توانید بپرسید:\n• «استامینوفن را چطور مصرف کنم؟»\n• «عوارض وارفارین»\n• «فراموش کردم متفرمین بخورم»\n• «ایبوپروفن با آسپرین تداخل دارد؟»\nیا از بخش «راهنمای داروها» جست‌وجو کنید.';
+}
+/* ====== نقش‌ها و ناوبری ====== */
+const NAVS={
+ admin:[['dash','📊','داشبورد'],['users','👥','کاربران'],['drugs','💊','بانک دارو'],['logs','📋','رویدادها'],['about','ℹ️','درباره نسخه']],
+ doctor:[['dash','📊','داشبورد'],['patients','🧑‍🤝‍🧑','بیماران'],['newrx','➕','صدور نسخه'],['myrx','📜','نسخه‌های من']],
+ pharmacy:[['dash','📊','داشبورد'],['queue','📥','صف نسخه‌ها'],['inv','📦','انبار دارو'],['scanrx','🔍','خوانش سریع نسخه'],['hist','🧾','سوابق تحویل']],
+ patient:[['home','🏠','خانه'],['meds','💊','داروها و زمان‌بندی'],['scan','📷','اسکن دارو'],['myrx','📜','نسخه‌های من'],['guide','📚','راهنمای داروها'],['bot','🤖','دستیار دارویی'],['settings','⚙️','تنظیمات']]
+};
+const ROLE_FA={admin:'ادمین سیستم',doctor:'پزشک',pharmacy:'داروخانه',patient:'بیمار'};
+let V='dash';
+
+/* ====== ورود ====== */
+const ROLES_META=[
+ {r:'admin',ic:'🛡️',d:'مدیریت کل سامانه و کاربران',demo:'admin'},
+ {r:'doctor',ic:'🩺',d:'صدور و پیگیری نسخه',demo:'dr.karimi'},
+ {r:'pharmacy',ic:'🏥',d:'تحویل نسخه و انبار دارو',demo:'ph.ghadr'},
+ {r:'patient',ic:'🧑',d:'مصرف دارو، اسکن و یادآور',demo:'p.ahmadi'}
+];
+let selRole='admin';
+function renderRoles(){
+ $('#roleGrid').innerHTML=ROLES_META.map(m=>
+  '<button class="role-card'+(m.r===selRole?' sel':'')+'" onclick="pickRole(\''+m.r+'\',\''+m.demo+'\')">'+
+  '<div class="ic">'+m.ic+'</div><h3>'+ROLE_FA[m.r]+'</h3><p>'+m.d+'</p></button>').join('');
+ $('#lgRole').value=ROLE_FA[selRole];
+}
+function pickRole(r,demo){selRole=r;renderRoles();const u=S.users.find(x=>x.user===demo&&x.active);if(u){$('#lgUser').value=u.user;$('#lgPass').value=u.pass;}}
+function doLogin(){
+ const un=norm($('#lgUser').value),pw=$('#lgPass').value;
+ const u=S.users.find(x=>norm(x.user)===un&&x.pass===pw&&x.active);
+ if(!u){toast('نام کاربری یا گذرواژه اشتباه است یا حساب غیرفعال است','err');return}
+ ME=u;sessionStorage.setItem('lv_me',u.id);logAct('ورود به سامانه');
+ V=ME.role==='patient'?'home':'dash';
+ enterShell();toast('خوش آمدید، '+u.name+' 🌿','ok');
+}
+function quickLogin(r){const m=ROLES_META.find(x=>x.r===r);pickRole(r,m.demo);doLogin()}
+$('#lgBtn').addEventListener('click',doLogin);
+$('#lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('#logoutBtn').addEventListener('click',()=>{
+ logAct('خروج');ME=null;sessionStorage.removeItem('lv_me');
+ $('#appShell').classList.add('hidden');$('#loginScreen').classList.remove('hidden');
+ $('#remindBanner').classList.add('hidden');TTS.stop();stopCam();
+});
+
+/* ====== پوسته ====== */
+function enterShell(){
+ $('#loginScreen').classList.add('hidden');$('#appShell').classList.remove('hidden');
+ $('#uName').textContent=ME.name;$('#uRole').textContent=ROLE_FA[ME.role]+(ME.spec?' — '+ME.spec:'');
+ $('#uAv').textContent=ME.name.trim()[0];
+ buildNav();route();
+}
+function buildNav(){
+ $('#navList').innerHTML=NAVS[ME.role].map(n=>
+  '<button class="nav-item'+(V===n[0]?' active':'')+'" onclick="go(\''+n[0]+'\')"><span class="n-ic">'+n[1]+'</span><span class="lbl">'+n[2]+'</span></button>').join('');
+}
+function go(v){V=v;TTS.stop();buildNav();route();window.scrollTo(0,0)}
+function route(){const el=$('#mainView');el.innerHTML=({admin:adminView,doctor:doctorView,pharmacy:pharmacyView,patient:patientView})[ME.role]();afterRender();tickReminders();}
+
+/* ====== اجزای مشترک ====== */
+function pageHead(title,sub){return '<div class="topline"><h2>'+title+'</h2>'+(sub?'<span class="muted small">'+sub+'</span>':'')+'</div>'}
+function statCard(v,l,cls){return '<div class="stat '+(cls||'')+'"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'}
+function adherBar(name,pct){
+ const c=pct==null?'—':toFa(pct)+'٪';
+ const col=pct==null?'var(--muted)':pct>=80?'var(--ok)':pct>=60?'var(--warn)':'var(--danger)';
+ return '<div class="bar-row"><span class="bl">'+esc(name)+'</span><div class="bar"><div style="width:'+(pct||0)+'%;background:'+col+'"></div></div><span class="bv">'+c+'</span></div>';
+}
+function docName(id){const u=userById(id);const n=u?u.name:'—';return /^دکتر/.test(n)?n:'دکتر '+n}
+
+/* ================= ادمین ================= */
+function adminView(){
+ if(V==='users')return admUsers();
+ if(V==='drugs')return admDrugs();
+ if(V==='logs')return admLogs();
+ if(V==='about')return admAbout();
+ return adminDash();
+}
+function adminDash(){
+ const active=S.users.filter(u=>u.active).length;
+ const rxI=S.rxs.filter(r=>r.status==='issued').length, rxD=S.rxs.filter(r=>r.status==='dispensed').length;
+ const adhs=patients().map(p=>({n:p.name,a:adherence(p.id)})).filter(x=>x.a!=null);
+ const mean=adhs.length?Math.round(adhs.reduce((s,x)=>s+x.a,0)/adhs.length):null;
+ const cnt={};S.rxs.forEach(r=>r.items.forEach(it=>cnt[it.drugId]=(cnt[it.drugId]||0)+1));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const max=top.length?top[0][1]:1;
+ let html=pageHead('داشبورد ادمین سیستم','نمای کلی عملکرد نسخه کاربردی');
+ html+='<div class="grid g4">'+statCard(toFa(active),'کاربر فعال')+statCard(toFa(S.drugs.length),'دارو در بانک','ok')+statCard(toFa(rxI),'نسخه در انتظار تحویل','warn')+statCard(toFa(rxD),'نسخه تحویل‌شده')+statCard(mean==null?'—':toFa(mean)+'٪','میانگین پیروی بیماران از برنامه','violet')+'</div>';
+ html+='<div class="grid g2" style="margin-top:14px"><div class="card"><h3>🧑‍🤝‍🧑 پیروی بیماران (۷ روز اخیر)</h3>'+(adhs.length?adhs.map(x=>adherBar(x.n,x.a)).join(''):'<div class="empty">داده‌ای نیست</div>')+'</div>';
+ html+='<div class="card"><h3>💊 پرتجویزترین داروها</h3>'+(top.length?top.map(t=>'<div class="bar-row"><span class="bl">'+esc(drugById(t[0]).fa)+'</span><div class="bar"><div style="width:'+(100*t[1]/max)+'%"></div></div><span class="bv">'+toFa(t[1])+'</span></div>').join(''):'<div class="empty">—</div>')+'</div></div>';
+ html+='<div class="card"><h3>📋 آخرین رویدادهای سامانه</h3>'+S.logs.slice(0,6).map(l=>'<div class="small muted">['+fmtD(l.t)+' '+fmtT(new Date(l.t).getHours()+new Date(l.t).getMinutes()/60)+'] <span class="b" style="color:var(--ink)">'+esc(l.who)+'</span> — '+esc(l.txt)+'</div>').join('')+'</div>';
+ return html;
+}
+function admUsers(){
+ let html=pageHead('مدیریت کاربران','ایجاد حساب، فعال/غیرفعال‌سازی و تغییر گذرواژه');
+ html+='<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn btn-primary btn-sm" onclick="userForm()">➕ افزودن کاربر</button><span class="muted small right">تعداد کل: '+toFa(S.users.length)+'</span></div><div class="table-wrap"><table><tr><th>نام</th><th>نقش</th><th>نام کاربری</th><th>وضعیت</th><th>عملیات</th></tr>'+
+ S.users.map(u=>'<tr><td class="b">'+esc(u.name)+(u.spec?' <span class="muted small">('+esc(u.spec)+')</span>':'')+'</td><td><span class="chip chip-info">'+ROLE_FA[u.role]+'</span></td><td dir="ltr">'+esc(u.user)+'</td><td>'+(u.active?'<span class="chip chip-ok">فعال</span>':'<span class="chip chip-danger">غیرفعال</span>')+'</td><td>'+(u.id==='u-admin'?'<span class="muted small">محافظت‌شده</span>':'<button class="btn btn-ghost btn-sm" onclick="userForm(\''+u.id+'\')">ویرایش</button>')+'</td></tr>').join('')+'</table></div></div>';
+ return html;
+}
+function userForm(id){
+ const u=id?userById(id):null;
+ openModal('<h3>'+(u?'ویرایش کاربر':'افزودن کاربر جدید')+'</h3>'+
+ '<div class="field"><label>نقش</label><select id="ufRole">'+['admin','doctor','pharmacy','patient'].map(r=>'<option value="'+r+'"'+(u&&u.role===r?' selected':'')+'>'+ROLE_FA[r]+'</option>').join('')+'</select></div><div class="sep"></div>'+
+ '<div class="row" style="display:grid;gap:10px"><div class="field"><label>نام و نام خانوادگی</label><input id="ufName" value="'+esc(u?u.name:'')+'"></div>'+
+ '<div class="field"><label>نام کاربری (لاتین)</label><input id="ufUser" dir="ltr" value="'+esc(u?u.user:'')+'"></div>'+
+ '<div class="field"><label>گذرواژه</label><input id="ufPass" dir="ltr" value="'+esc(u?u.pass:'')+'"></div>'+
+ '<div class="field"><label>تخصص (پزشک) / مسئول (داروخانه) — اختیاری</label><input id="ufSpec" value="'+esc(u?(u.spec||u.owner||''):'')+'"></div></div>'+
+ '<div class="modal-actions"><button class="btn btn-primary" onclick="saveUser('+(u?"'"+u.id+"'":'null')+')">💾 ذخیره</button><button class="btn btn-ghost" onclick="closeModal()">انصراف</button>'+(u&&u.id!=='u-admin'?'<button class="btn btn-danger right" onclick="toggleUser(\''+u.id+'\')">'+(u.active?'⛔ غیرفعال‌سازی':'✅ فعال‌سازی')+'</button>':'')+'</div>');
+}
+function saveUser(id){
+ const name=$('#ufName').value.trim(),user=$('#ufUser').value.trim(),pass=$('#ufPass').value.trim();
+ if(!name||!user||!pass){toast('همه فیلدها الزامی است','err');return}
+ if(id){const u=userById(id);Object.assign(u,{role:$('#ufRole').value,name,user,pass});const sp=$('#ufSpec').value.trim();if(sp){if(u.role==='doctor')u.spec=sp;if(u.role==='pharmacy')u.owner=sp}logAct('ویرایش کاربر '+name)}
+ else{if(S.users.some(x=>norm(x.user)===norm(user))){toast('این نام کاربری تکراری است','err');return}
+  const nu={id:uid('u'),role:$('#ufRole').value,name,user,pass,active:true};
+  const sp=$('#ufSpec').value.trim();if(sp&&nu.role==='doctor')nu.spec=sp;if(sp&&nu.role==='pharmacy')nu.owner=sp;
+  S.users.push(nu);logAct('افزودن کاربر '+name+' ('+ROLE_FA[nu.role]+')')}
+ save();closeModal();route();toast('ذخیره شد','ok');
+}
+function toggleUser(id){const u=userById(id);u.active=!u.active;logAct((u.active?'فعال‌سازی':'غیرفعال‌سازی')+' کاربر '+u.name);save();closeModal();route()}
+
+function admDrugs(){
+ let html=pageHead('بانک دارو','مرجع توضیحات، نحوه مصرف و هشدارهای دارویی');
+ html+='<div class="card"><button class="btn btn-primary btn-sm" style="margin-bottom:10px" onclick="drugForm()">➕ افزودن دارو</button><div class="table-wrap"><table><tr><th>دارو</th><th>گروه</th><th>اشکال</th><th>دوز متعارف</th><th>عملیات</th></tr>'+
+ S.drugs.map(d=>'<tr><td class="b">'+esc(d.fa)+'<div class="muted small" dir="ltr">'+esc(d.en)+'</div></td><td>'+esc(d.cat)+'</td><td class="small">'+d.forms.map(esc).join('، ')+'</td><td class="small">'+esc(d.stdDose)+'</td><td><button class="btn btn-ghost btn-sm" onclick="drugDetail(\''+d.id+'\')">جزئیات</button> <button class="btn btn-ghost btn-sm" onclick="drugForm(\''+d.id+'\')">ویرایش</button></td></tr>').join('')+'</table></div></div>';
+ return html;
+}
+function linesOf(s){return String(s||'').split('\n').filter(x=>x.trim())}
+function drugDetail(id){
+ const d=drugById(id);
+ openModal('<h3>💊 '+esc(d.fa)+' <span class="muted small" dir="ltr">('+esc(d.en)+')</span></h3><div class="drug-detail">'+
+ '<div class="chip chip-info">'+esc(d.cat)+'</div> '+d.forms.map(f=>'<span class="chip chip-gray">'+esc(f)+'</span>').join(' ')+
+ '<h4>🎯 کاربرد</h4><ul>'+d.use.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+ '<h4>⏰ دوز متعارف بزرگسالان</h4><p>'+esc(d.stdDose)+' — <span class="b">'+esc(d.maxDose)+'</span></p>'+
+ '<h4>🥄 نحوه مصرف</h4><p>'+esc(d.howTo)+'</p>'+
+ '<h4>⚠️ نکات مهم و هشدار</h4><ul>'+d.warn.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+ '<h4>🩹 عوارض احتمالی</h4><ul>'+d.side.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+ '<h4>🔄 تداخل‌های مهم</h4><ul>'+d.interact.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+ '<h4>🤰 بارداری و شیردهی</h4><p>'+esc(d.preg)+'</p>'+
+ '<h4>🕰 فراموشی یک دوز</h4><p>'+esc(d.missed)+'</p>'+
+ '<h4>📦 نگهداری</h4><p>'+esc(d.storage)+'</p></div>'+
+ '<div class="modal-actions">'+speakBtn2(d)+'<button class="btn btn-ghost" onclick="closeModal()">بستن</button></div>');
+}
+function speakBtn2(d){return '<button class="btn btn-soft btn-sm" onclick="TTS.speak(drugSpeech(\''+d.id+'\'))">🔊 خواندن راهنما با صدا</button>'}
+function drugSpeech(id){const d=drugById(id);return d.fa+'. '+d.cat+'. دوز متعارف: '+d.stdDose+'. نحوه مصرف: '+d.howTo+' هشدار مهم: '+d.warn[0]+'. فراموشی دوز: '+d.missed}
+function drugForm(id){
+ const d=id?drugById(id):null;
+ const f=(lb,iid,val)=>'<div class="field"><label>'+lb+'</label><textarea id="'+iid+'" rows="2">'+esc(val||'')+'</textarea></div>';
+ openModal('<h3>'+(d?'ویرایش دارو: '+esc(d.fa):'افزودن دارو جدید')+'</h3><div style="display:grid;gap:9px">'+
+ '<div class="row" style="display:flex;gap:9px;flex-wrap:wrap"><div class="field"><label>نام فارسی</label><input id="dfFa" value="'+esc(d?d.fa:'')+'"></div><div class="field"><label>نام انگلیسی</label><input id="dfEn" dir="ltr" value="'+esc(d?d.en:'')+'"></div><div class="field"><label>گروه دارویی</label><input id="dfCat" value="'+esc(d?d.cat:'')+'"></div></div>'+
+ f('کاربردها (هر خط یک مورد)','dfUse',d?d.use.join('\n'):'')+f('دوز متعارف','dfStd',d?d.stdDose:'')+f('حداکثر دوز','dfMax',d?d.maxDose:'')+f('نحوه مصرف','dfHow',d?d.howTo:'')+f('هشدارها (هر خط یک مورد)','dfWarn',d?d.warn.join('\n'):'')+f('عوارض (هر خط یک مورد)','dfSide',d?d.side.join('\n'):'')+f('تداخل‌ها (هر خط یک مورد)','dfInt',d?d.interact.join('\n'):'')+f('بارداری/شیردهی','dfPreg',d?d.preg:'')+f('نگهداری','dfStor',d?d.storage:'')+f('فراموشی دوز','dfMiss',d?d.missed:'')+
+ '<div class="field"><label>نام‌های دیگر (با کاما)</label><input id="dfAli" value="'+esc(d?(d.aliases||[]).join('، '):'')+'"></div></div>'+
+ '<div class="modal-actions"><button class="btn btn-primary" onclick="saveDrug('+(d?"'"+d.id+"'":'null')+')">💾 ذخیره</button><button class="btn btn-ghost" onclick="closeModal()">انصراف</button></div>');
+}
+function saveDrug(id){
+ const g=i=>$('#'+i).value.trim();
+ if(!g('dfFa')||!g('dfEn')){toast('نام فارسی و انگلیسی الزامی است','err');return}
+ const obj={fa:g('dfFa'),en:g('dfEn'),cat:g('dfCat')||'عمومی',use:linesOf(g('dfUse')),stdDose:g('dfStd')||'طبق دستور پزشک',maxDose:g('dfMax')||'—',howTo:g('dfHow')||'—',warn:linesOf(g('dfWarn')),side:linesOf(g('dfSide')),interact:linesOf(g('dfInt')),preg:g('dfPreg')||'با پزشک مشورت کنید',storage:g('dfStor')||'دمای اتاق',missed:g('dfMiss')||'به‌محض یادآوری مصرف کنید؛ نزدیک دوز بعدی بود رد کنید.',aliases:g('dfAli').split(/[،,]/).map(x=>x.trim()).filter(Boolean)};
+ if(id)Object.assign(drugById(id),obj),logAct('ویرایش دارو '+obj.fa);
+ else{S.drugs.push(Object.assign({id:uid('d'),forms:['قرص'],strengths:[],freqCode:'qd',meal:'any'},obj));S.stocks[S.drugs[S.drugs.length-1].id]=20;logAct('افزودن دارو '+obj.fa)}
+ save();closeModal();route();toast('ذخیره شد','ok');
+}
+function admLogs(){
+ return pageHead('رویدادهای سامانه','گزارش عملیات کاربران')+'<div class="card"><div class="table-wrap"><table><tr><th>زمان</th><th>کاربر</th><th>رویداد</th></tr>'+S.logs.map(l=>'<tr><td class="nowrap small">'+fmtDW(l.t)+'<div class="muted">'+fmtT(new Date(l.t).getHours()+new Date(l.t).getMinutes()/60)+'</div></td><td class="b">'+esc(l.who)+'</td><td>'+esc(l.txt)+'</td></tr>').join('')+'</table></div></div>';
+}
+function admAbout(){
+ return pageHead('درباره این نسخه','LabelVoice نسخه کاربردی — تغییرات نسبت به نسخه آموزشی')+
+ '<div class="alert warn"><b>حذف‌شده‌ها (بخش‌های آموزشی/دانشگاهی نسخه قبلی):</b><ul style="padding-inline-start:20px;font-size:.9em"><li>خط‌لوله ۵ مرحله‌ای نمایشی (نرمال‌سازی، پیش‌پردازش OpenCV، OCR، رأی اجماعی، کیفیت) و اعلام مرحله‌به‌مرحله رنگی</li><li>مقایسه واریانت‌های تصویری (CLAHE، رفع سایه و ...) و «دیدن کار OpenCV و خوانش خام OCR»</li><li>صفحه «گزارش‌ها» و معیارهای ارزیابی تجربی، نمودارهای سنجه‌ها در وضعیت‌های مختلف</li><li>صفحه «مستندات» (معماری برای استاد، ملزومات درس، فایل‌های PDF/DOCX دوره‌ای)</li><li>مودال‌های «فناوری‌ها و ابزارهای این بخش» و جدول مدل‌ها/موتورها</li></ul></div>'+
+ '<div class="alert ok"><b>افزوده‌شده‌ها (نسخه کاملاً کاربردی):</b><ul style="padding-inline-start:20px;font-size:.9em"><li>چهار نقش واقعی با نما و اختیارات جداگانه: <b>ادمین سیستم، پزشک، داروخانه، بیمار</b></li><li>بانک دارو با توضیحات کامل: کاربرد، دوز، نحوه مصرف، هشدار، عوارض، تداخل، بارداری، نگهداری و فراموشی دوز + خوانش صوتی راهنما</li><li>صدور نسخه توسط پزشک و <b>تحلیل خودکار متن نسخه</b> (پارسر فارسی) برای استخراج دارو، دوز و زمان‌بندی</li><li>گردش کار داروخانه: صف نسخه‌ها، کنترل انبار، تحویل و ساخت خودکار «برنامه مصرف بیمار»</li><li>اسکن دارو با دوربین + تطبیق با نسخه دکتر + دوز شخصی‌سازی‌شده</li><li>یادآور هوشمند مصرف (بنر + صدا + نوتیفیکیشن) و ثبت وضعیت دوزها</li><li>دستیار دارویی پرسش‌وپاسخ (نحوه مصرف، عوارض، تداخل، فراموشی دوز و ...)</li></ul></div>'+
+ '<div class="alert info"><b>حریم داده:</b> همه داده‌ها فقط در مرورگر شما (localStorage) نگه‌داری می‌شود؛ هیچ داده‌ای به بیرون ارسال نمی‌شود. اطلاعات دارویی جایگزین نظر پزشک نیست.</div>';
+}
+
+/* ================= پزشک ================= */
+let tmpItems=[];
+function doctorView(){
+ if(V==='patients')return docPatients();
+ if(V==='newrx')return docNewRx();
+ if(V==='myrx')return docMyRx();
+ return docDash();
+}
+function docDash(){
+ const mine=S.rxs.filter(r=>r.doctorId===ME.id);
+ const wait=mine.filter(r=>r.status==='issued').length;
+ const myPs=patients().filter(p=>p.doctorId===ME.id);
+ let html=pageHead('داشبورد پزشک',ME.spec||'');
+ html+='<div class="grid g4">'+statCard(toFa(myPs.length),'بیمار تحت پیگیری')+statCard(toFa(mine.length),'نسخه صادرشده')+statCard(toFa(wait),'در انتظار تحویل داروخانه','warn')+statCard(toFa(mine.filter(r=>r.status==='dispensed').length),'در حال درمان')+'</div><div class="sep"></div>';
+ html+='<div class="card"><h3>📈 پیروی بیماران از برنامه دارویی (۷ روز)</h3>'+(myPs.length?myPs.map(p=>adherBar(p.name,adherence(p.id))).join(''):'<div class="empty">بیماری ثبت نشده</div>')+'</div>';
+ html+='<div class="card"><h3>🆕 آخرین نسخه‌های من</h3>'+rxTable(mine.slice(0,5))+'</div>';
+ return html;
+}
+function rxTable(list){
+ if(!list.length)return '<div class="empty"><span class="ic">📜</span>نسخه‌ای ثبت نشده است</div>';
+ return '<div class="table-wrap"><table><tr><th>شماره</th><th>بیمار</th><th>تاریخ</th><th>اقلام</th><th>وضعیت</th><th></th></tr>'+
+ list.map(r=>{const p=userById(r.patientId)||{name:'?'};return '<tr><td dir="ltr" class="small">'+r.id+'</td><td class="b">'+esc(p.name)+'</td><td class="small">'+fmtD(r.createdAt)+'</td><td>'+r.items.map(it=>'<span class="chip chip-gray">'+esc(drugById(it.drugId).fa)+'</span>').join(' ')+'</td><td>'+rxStatusChip(r)+'</td><td><button class="btn btn-ghost btn-sm" onclick="rxDetail(\''+r.id+'\')">مشاهده</button></td></tr>'}).join('')+'</table></div>';
+}
+function docPatients(){
+ const myPs=patients().filter(p=>p.doctorId===ME.id||true); // پزشکان می‌توانند همه بیماران سامانه را ببینند
+ let html=pageHead('بیماران','وضعیت درمانی و پیروی از دارو');
+ html+='<div class="table-wrap"><table><tr><th>بیمار</th><th>سن</th><th>داروهای فعال</th><th>پیروی (۷ روز)</th><th></th></tr>'+
+ myPs.map(p=>{const meds=activeMeds(p.id);const a=adherence(p.id);
+  return '<tr><td class="b">'+esc(p.name)+'</td><td>'+toFa(p.age||'—')+'</td><td>'+(meds.length?meds.map(m=>'<span class="chip chip-info">'+esc(drugById(m.item.drugId).fa)+'</span>').join(' '):'<span class="muted small">—</span>')+'</td><td style="min-width:150px">'+adherBar('',a)+'</td><td><button class="btn btn-ghost btn-sm" onclick="patientDetail(\''+p.id+'\')">پرونده</button> <button class="btn btn-soft btn-sm" onclick="go(\'newrx\');prefillPatient(\''+p.id+'\')">نسخه جدید</button></td></tr>'}).join('')+'</table></div>';
+ return html;
+}
+function patientDetail(id){
+ const p=userById(id);const evs=myEvents(id);
+ const today=evs.filter(e=>dKey(e.at)===dKey(Date.now()));
+ openModal('<h3>🧑 پرونده: '+esc(p.name)+'</h3>'+
+ '<div class="kv"><dt>سن</dt><dd>'+toFa(p.age||'—')+'</dd><dt>پیروی ۷ روزه</dt><dd>'+(adherence(id)==null?'—':toFa(adherence(id))+'٪')+'</dd><dt>نسخه‌ها</dt><dd>'+toFa(S.rxs.filter(r=>r.patientId===id).length)+'</dd></div><div class="sep"></div>'+
+ '<h4 class="b">دوزهای امروز</h4>'+((today.length?today.map(e=>{const d=drugById(e.drugId);return '<div class="dose-row '+e.status+'"><span class="dose-time">'+fmtT((e.at/36e5)%24)+'</span><div class="dose-main"><div class="nm">'+esc(d.fa)+' '+toFa(e.strength)+'</div><div class="dt">'+MEAL_FA[e.meal]+'</div></div><span class="chip '+(e.status==='taken'?'chip-ok':e.status==='missed'?'chip-danger':'chip-gray')+'">'+({taken:'مصرف شد',missed:'مصرف نشد',pending:'در انتظار',skipped:'رد شد'})[e.status]+'</span></div>'}).join(''):'<div class="empty">دوزی برای امروز ثبت نشده</div>'))+
+ '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">بستن</button></div>');
+}
+function prefillPatient(id){setTimeout(()=>{const s=$('#rxPatient');if(s)s.value=id},60)}
+
+function docNewRx(){
+ if(!tmpItems.length)tmpItems=[];
+ let html=pageHead('صدور نسخه جدید','انتخاب بیمار، افزودن اقلام یا تحلیل متن نسخه');
+ html+='<div class="grid g2"><div class="card"><h3>🧑 اطلاعات نسخه</h3>'+
+ '<div class="field"><label>بیمار</label><select id="rxPatient">'+patients().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></div>'+
+ '<div class="field" style="margin-top:8px"><label>توضیح/تشخیص (اختیاری)</label><input id="rxNote" placeholder="مثلاً: گلودرد چرکی"></div>'+
+ '<div class="sep"></div><h3>🧾 تحلیل متن نسخه (اختیاری)</h3>'+
+ '<div class="alert info small">متن نسخه (خودنوشته‌ای که تایپ/دیکت می‌کنید) را بچسبانید؛ سامانه داروها، دوز، فراوانی و مدت را استخراج می‌کند. هر دارو در یک خط.</div>'+
+ '<div class="field"><textarea id="rxText" rows="4" placeholder="مثلاً:&#10;استامینوفن ۵۰۰ هر ۶ ساعت یک قرص به مدت ۳ روز بعد از غذا&#10;آموکسی سیلین ۵۰۰ هر ۸ ساعت یک کپسول ۷ روز"></textarea></div>'+
+ '<button class="btn btn-dark btn-sm" style="margin-top:8px" onclick="parseIntoTemp()">🔎 تحلیل و افزودن به نسخه</button><div id="parseMsg"></div></div>';
+ html+='<div class="card"><h3>➕ افزودن آیتم دستی</h3>'+
+ drugPicker()+'<div id="itemFormBox"></div></div></div>';
+ html+='<div class="card"><h3>📋 اقلام نسخه جاری (<span id="tmpCount">'+toFa(tmpItems.length)+'</span>)</h3><div id="tmpItemsBox">'+tmpItemsHtml()+'</div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="submitRx()">✅ صدور نهایی نسخه و ارسال به داروخانه</button><button class="btn btn-ghost" onclick="clearTmp()">پاک‌کردن</button></div></div>';
+ return html;
+}
+function drugPicker(){
+ return '<div class="field"><label>جست‌وجوی دارو</label><input id="ipDrug" list="drugList" placeholder="نام دارو را بنویسید..."><datalist id="drugList">'+S.drugs.map(d=>'<option value="'+esc(d.fa)+'">'+esc(d.en)+'</option>').join('')+'</datalist></div>';
+}
+function pickItemDrug(){
+ const d=findDrugInText($('#ipDrug').value)||S.drugs.find(x=>norm(x.fa)===norm($('#ipDrug').value));
+ if(!d){toast('دارو در بانک پیدا نشد','err');return}
+ const box=$('#itemFormBox');
+ const freqOpts='<option value="h">هر N ساعت</option><option value="t">N بار در روز</option><option value="n">ساعت‌های مشخص</option><option value="prn">در صورت نیاز</option>';
+ box.innerHTML='<div class="pill-item"><div class="b">'+esc(d.fa)+' <span class="muted small" dir="ltr">'+esc(d.en)+'</span></div>'+
+ '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+ '<div class="field"><label>قدرت (mg)</label><select id="ifStr">'+(d.strengths.length?d.strengths.map(s=>'<option>'+esc(String(s))+'</option>').join(''):'<option>—</option>')+'</select></div>'+
+ '<div class="field"><label>شکل دارویی</label><select id="ifForm">'+d.forms.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select></div>'+
+ '<div class="field"><label>تعداد در هر دوز</label><input id="ifPer" type="number" min="0.5" step="0.5" value="1"></div>'+
+ '<div class="field"><label>الگوی فراوانی</label><select id="ifFreqT" onchange="freqUI(\''+d.id+'\')">'+freqOpts+'</select></div>'+
+ '<div class="field"><label>عدد N / ساعت‌ها</label><span id="ifFreqUI"><input id="ifN" type="number" min="1" value="8"></span></div>'+
+ '<div class="field"><label>مدت (روز)</label><input id="ifDur" type="number" min="1" value="7"></div>'+
+ '<div class="field"><label>رابطه با غذا</label><select id="ifMeal">'+Object.entries(MEAL_FA).map(([k,v])=>'<option value="'+k+'"'+(k===d.meal?' selected':'')+'>'+v+'</option>').join('')+'</select></div></div>'+
+ '<div class="field" style="margin-top:8px"><label>یادداشت</label><input id="ifNote" placeholder="مثلاً: در صورت تب"></div>'+
+ '<div class="alert info small" style="margin-top:8px">دوز متعارف این دارو: '+esc(d.stdDose)+'</div>'+
+ '<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="addItem(\''+d.id+'\')">➕ افزودن به نسخه</button></div>';
+ freqUI(d.id);
+}
+function freqUI(id){
+ const t=$('#ifFreqT').value,ui=$('#ifFreqUI');
+ if(t==='h')ui.innerHTML='<input id="ifN" type="number" min="1" value="8" placeholder="مثلاً ۸">';
+ else if(t==='t')ui.innerHTML='<input id="ifN" type="number" min="1" max="4" value="2" placeholder="۲ بار در روز">';
+ else if(t==='n')ui.innerHTML='<input id="ifTimes" placeholder="مثلاً 8,20 (ساعت‌ها با کاما)" dir="ltr">';
+ else ui.innerHTML='<span class="muted small">بدون یادآور خودکار</span>';
+}
+function addItem(id){
+ const t=$('#ifFreqT').value;let freq;
+ if(t==='h')freq={type:'h',n:+($('#ifN').value||8)};
+ else if(t==='t')freq={type:'t',n:+($('#ifN').value||2)};
+ else if(t==='n')freq={type:'n',times:($('#ifTimes').value||'8,20').split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x))};
+ else freq={type:'prn'};
+ tmpItems.push({drugId:id,strength:$('#ifStr').value.replace('—',''),form:$('#ifForm').value,perDose:+$('#ifPer').value||1,freq,duration:+($('#ifDur').value||7),meal:$('#ifMeal').value,note:$('#ifNote').value.trim()});
+ $('#ipDrug').value='';$('#itemFormBox').innerHTML='';refreshTmp();toast('آیتم اضافه شد','ok');
+}
+function tmpItemsHtml(){
+ if(!tmpItems.length)return '<div class="empty"><span class="ic">🧾</span>هنوز آیتمی افزوده نشده — از «تحلیل متن نسخه» یا «افزودن آیتم دستی» استفاده کنید</div>';
+ return tmpItems.map((it,i)=>{const d=drugById(it.drugId);return '<div class="pill-item"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+esc(d.fa)+' '+esc(String(it.strength))+'</b> — '+toFa(it.perDose)+' '+esc(it.form)+' | '+freqText(it.freq)+' | '+MEAL_FA[it.meal]+' | '+toFa(it.duration)+' روز'+(it.note?' | <span class="muted">'+esc(it.note)+'</span>':'')+'</div><button class="btn btn-danger btn-sm" onclick="delTmp('+i+')">🗑</button></div></div>'}).join('');
+}
+function delTmp(i){tmpItems.splice(i,1);refreshTmp()}
+function clearTmp(){tmpItems=[];refreshTmp()}
+function refreshTmp(){$('#tmpItemsBox').innerHTML=tmpItemsHtml();$('#tmpCount').textContent=toFa(tmpItems.length)}
+function parseIntoTemp(){
+ const txt=$('#rxText').value;
+ if(!txt.trim()){toast('متنی وارد نشده است','err');return}
+ const r=parseRxText(txt);
+ tmpItems=tmpItems.concat(r.items);
+ let msg=r.items.length?'✅ '+toFa(r.items.length)+' دارو شناسایی و افزوده شد.':'⛔ هیچ دارویی شناسایی نشد.';
+ if(r.unknown.length)msg+='<div class="alert warn small" style="margin-top:6px">شناسایی‌نشده: '+r.unknown.map(esc).join(' | ')+'</div>';
+ r.warns.forEach(w=>msg+='<div class="alert info small">'+esc(w)+'</div>');
+ $('#parseMsg').innerHTML=msg;refreshTmp();
+ if(r.items.length)toast('نسخه تحلیل شد: '+toFa(r.items.length)+' دارو','ok');
+}
+function submitRx(){
+ const pid=$('#rxPatient').value;
+ if(!tmpItems.length){toast('حداقل یک دارو به نسخه اضافه کنید','err');return}
+ const rx={id:'rx-'+Math.floor(1000+Math.random()*9000),doctorId:ME.id,patientId:pid,createdAt:Date.now(),status:'issued',note:$('#rxNote').value.trim(),items:JSON.parse(JSON.stringify(tmpItems))};
+ S.rxs.unshift(rx);logAct('صدور نسخه '+rx.id+' برای '+userById(pid).name);
+ save();tmpItems=[];V='myrx';buildNav();route();toast('نسخه صادر و به داروخانه ارسال شد ✅','ok');
+}
+function docMyRx(){
+ return pageHead('نسخه‌های من','پیگیری وضعیت تحویل و پیروی بیمار')+'<div class="card">'+rxTable(S.rxs.filter(r=>r.doctorId===ME.id))+'</div>';
+}
+function rxDetail(id){
+ const r=rxById(id);const p=userById(r.patientId),dr=userById(r.doctorId);
+ const a=adherence(r.patientId);
+ openModal('<h3>📜 نسخه '+r.id+' '+rxStatusChip(r)+'</h3>'+
+ '<div class="kv"><dt>بیمار</dt><dd>'+esc(p?p.name:'—')+'</dd><dt>پزشک</dt><dd>'+esc(dr?dr.name:'—')+'</dd><dt>تاریخ صدور</dt><dd>'+fmtD(r.createdAt)+'</dd><dt>توضیح</dt><dd>'+esc(r.note||'—')+'</dd>'+(r.status==='dispensed'?'<dt>تحویل</dt><dd>داروخانه '+esc((userById(r.dispensedBy)||{}).name||'—')+' — '+fmtD(r.dispensedAt)+'</dd><dt>پیروی بیمار</dt><dd>'+(a==null?'—':toFa(a)+'٪')+'</dd>':'')+'</div><div class="sep"></div>'+
+ r.items.map(it=>{const d=drugById(it.drugId);return '<div class="pill-item"><b>'+esc(d.fa)+' '+esc(String(it.strength))+'</b> — '+toFa(it.perDose)+' '+esc(it.form)+' | '+freqText(it.freq)+' | '+MEAL_FA[it.meal]+' | '+toFa(it.duration)+' روز'+(it.note?' | <span class="muted">'+esc(it.note)+'</span>':'')+'<div class="muted small" style="margin-top:4px">دوز متعارف: '+esc(d.stdDose)+'</div></div>'}).join('')+
+ '<div class="modal-actions"><button class="btn btn-soft btn-sm" onclick="printRx(\''+id+'\')">🖨 چاپ نسخه</button><button class="btn btn-ghost" onclick="closeModal()">بستن</button></div>');
+}
+function printRx(id){
+ const r=rxById(id);const p=userById(r.patientId),dr=userById(r.doctorId);
+ const w=window.open('','_blank');
+ w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>نسخه '+r.id+'</title><style>body{font-family:Tahoma;padding:24px;line-height:2}h1{font-size:18px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px;text-align:right}</style></head><body><h1>نسخه الکترونیک — LabelVoice</h1><p><b>بیمار:</b> '+esc(p?p.name:'')+' — <b>پزشک:</b> '+esc(dr?dr.name:'')+' — <b>تاریخ:</b> '+fmtD(r.createdAt)+'</p><table><tr><th>دارو</th><th>دوز</th><th>فراوانی</th><th>رابطه با غذا</th><th>مدت</th></tr>'+r.items.map(it=>'<tr><td>'+esc(drugById(it.drugId).fa)+' '+esc(String(it.strength))+'</td><td>'+toFa(it.perDose)+' '+esc(it.form)+'</td><td>'+freqText(it.freq)+'</td><td>'+MEAL_FA[it.meal]+'</td><td>'+toFa(it.duration)+' روز</td></tr>').join('')+'</table><p>'+esc(r.note||'')+'</p></body></html>');
+ w.document.close();w.print();
+}
+
+/* ================= داروخانه ================= */
+function pharmacyView(){
+ if(V==='queue')return phQueue();
+ if(V==='inv')return phInv();
+ if(V==='scanrx')return phScanRx();
+ if(V==='hist')return phHist();
+ return phDash();
+}
+function phDash(){
+ const wait=S.rxs.filter(r=>r.status==='issued');
+ const todayDisp=S.rxs.filter(r=>r.status==='dispensed'&&dKey(r.dispensedAt)===dKey(Date.now()));
+ const low=Object.entries(S.stocks).filter(([k,v])=>v<15).sort((a,b)=>a[1]-b[1]);
+ let html=pageHead('داشبورد داروخانه',ME.owner||'');
+ html+='<div class="grid g4">'+statCard(toFa(wait.length),'نسخه در صف تحویل','warn')+statCard(toFa(todayDisp.length),'تحویل امروز')+statCard(toFa(S.drugs.length),'قلم دارو در انبار')+statCard(toFa(low.length),'قلم کم‌موج','danger')+'</div><div class="sep"></div>';
+ html+='<div class="grid g2"><div class="card"><h3>📥 صف تحویل</h3>'+(wait.length?wait.map(r=>'<div class="pill-item"><b>'+esc((userById(r.patientId)||{}).name||'—')+'</b> از '+esc(docName(r.doctorId))+' — '+r.items.length+' قلم <button class="btn btn-primary btn-sm" onclick="go(\'queue\')">بررسی</button></div>').join(''):'<div class="empty"><span class="ic">✅</span>صف خالی است</div>')+'</div>';
+ html+='<div class="card"><h3>⚠️ اقلام کم‌موج</h3>'+(low.length?low.map(([k,v])=>'<div class="bar-row"><span class="bl">'+esc(drugById(k).fa)+'</span><div class="bar"><div style="width:'+Math.min(100,v*4)+'%;background:var(--danger)"></div></div><span class="bv">'+toFa(v)+'</span></div>').join(''):'<div class="empty">موجودی همه اقلام کافی است</div>')+'</div></div>';
+ return html;
+}
+function phQueue(){
+ const wait=S.rxs.filter(r=>r.status==='issued');
+ return pageHead('صف نسخه‌های در انتظار تحویل','بررسی، کنترل انبار و تحویل')+
+ '<div class="alert info small">با تأیید تحویل، برنامه مصرف و یادآور بیمار به‌طور خودکار ساخته می‌شود و داروها از انبار کسر می‌گردد.</div>'+
+ '<div class="card">'+(wait.length?wait.map(r=>{
+  const p=userById(r.patientId),dr=userById(r.doctorId);
+  const shortage=r.items.filter(it=>(S.stocks[it.drugId]||0)<it.duration*(defaultTimes(it.freq).length||1)).map(it=>drugById(it.drugId).fa);
+  return '<div class="pill-item"><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(p?p.name:'—')+'</b> — دکتر '+esc(dr?dr.name:'—')+' <span class="muted small">('+fmtD(r.createdAt)+(r.note?' — '+esc(r.note):'')+')</span><div style="margin-top:5px">'+r.items.map(it=>'<span class="chip chip-gray">'+esc(drugById(it.drugId).fa)+' '+esc(String(it.strength))+'</span>').join(' ')+'</div>'+(shortage.length?'<div class="alert warn small" style="margin-top:6px">موجودی کافی نیست: '+esc(shortage.join('، '))+'</div>':'')+'</div><button class="btn btn-primary btn-sm" onclick="dispenseModal(\''+r.id+'\')">🧾 بررسی و تحویل</button></div></div>';
+ }).join(''):'<div class="empty"><span class="ic">✅</span>هیچ نسخه‌ای در صف نیست — پزشک نسخه جدیدی صادر کند یا از «خوانش سریع نسخه» استفاده کنید</div>')+'</div>';
+}
+function dispenseModal(id){
+ const r=rxById(id);const p=userById(r.patientId),dr=userById(r.doctorId);
+ openModal('<h3>🧾 تحویل نسخه '+r.id+'</h3>'+
+ '<div class="kv"><dt>بیمار</dt><dd>'+esc(p?p.name:'—')+'</dd><dt>پزشک</dt><dd>'+esc(dr?dr.name:'—')+'</dd><dt>توضیح پزشک</dt><dd>'+esc(r.note||'—')+'</dd></div><div class="sep"></div>'+
+ r.items.map(it=>{const d=drugById(it.drugId);const need=Math.ceil((it.duration||7)*(defaultTimes(it.freq).length||1)*(it.perDose||1));const st=S.stocks[it.drugId]||0;
+  return '<div class="pill-item"><b>'+esc(d.fa)+' '+esc(String(it.strength))+'</b> — '+toFa(it.perDose)+' '+esc(it.form)+' | '+freqText(it.freq)+' | '+MEAL_FA[it.meal]+' | '+toFa(it.duration)+' روز'+(it.note?' — '+esc(it.note):'')+
+  '<div class="small '+(st>=need?'muted':'b')+'" style="color:'+(st>=need?'':'var(--danger)')+'">موجودی انبار: '+toFa(st)+' — نیاز بسته: ~'+toFa(need)+(st<need?' ⚠️':'')+'</div>'+
+  '<div class="muted small">راهنمای تحویل به بیمار: '+esc(d.howTo)+'</div></div>'}).join('')+
+ '<div class="modal-actions"><button class="btn btn-ok" onclick="doDispense(\''+id+'\')">✅ تأیید تحویل و ساخت برنامه مصرف</button><button class="btn btn-soft btn-sm" onclick="printRx(\''+id+'\')">🖨 چاپ راهنمای بیمار</button><button class="btn btn-ghost" onclick="closeModal()">انصراف</button></div>');
+}
+function doDispense(id){
+ const r=rxById(id);
+ dispenseRx(r);logAct('تحویل نسخه '+id+' به '+userById(r.patientId).name+' و ساخت برنامه مصرف');
+ save();closeModal();V='hist';buildNav();route();
+ toast('تحویل انجام شد — برنامه مصرف و یادآور بیمار فعال شد ✅','ok');
+}
+function phInv(){
+ return pageHead('انبار دارو','موجودی بسته‌ها')+'<div class="card"><div class="table-wrap"><table><tr><th>دارو</th><th>موجودی</th><th>وضعیت</th><th></th></tr>'+
+ S.drugs.map(d=>{const v=S.stocks[d.id]||0;return '<tr><td class="b">'+esc(d.fa)+' <span class="muted small" dir="ltr">'+esc(d.en)+'</span></td><td class="b">'+toFa(v)+'</td><td>'+(v<15?'<span class="chip chip-danger">کم‌موج</span>':v<25?'<span class="chip chip-warn">مرزی</span>':'<span class="chip chip-ok">کافی</span>')+'</td><td><button class="btn btn-soft btn-sm" onclick="restock(\''+d.id+'\')">+ شارژ انبار</button></td></tr>'}).join('')+'</table></div></div>';
+}
+function restock(id){S.stocks[id]=(S.stocks[id]||0)+50;logAct('شارژ انبار '+drugById(id).fa+' (+۵۰)');save();route();toast('۵۰ بسته به انبار اضافه شد','ok')}
+function phHist(){
+ const done=S.rxs.filter(r=>r.status==='dispensed');
+ return pageHead('سوابق تحویل','نسخه‌های تحویل‌شده')+'<div class="card"><div class="table-wrap"><table><tr><th>شماره</th><th>بیمار</th><th>پزشک</th><th>تاریخ تحویل</th><th>اقلام</th><th></th></tr>'+
+ done.map(r=>'<tr><td dir="ltr" class="small">'+r.id+'</td><td class="b">'+esc((userById(r.patientId)||{}).name||'—')+'</td><td>'+esc((userById(r.doctorId)||{}).name||'—')+'</td><td class="small">'+fmtD(r.dispensedAt)+'</td><td>'+r.items.map(it=>'<span class="chip chip-gray">'+esc(drugById(it.drugId).fa)+'</span>').join(' ')+'</td><td><button class="btn btn-ghost btn-sm" onclick="rxDetail(\''+r.id+'\')">مشاهده</button></td></tr>').join('')+'</table></div></div>';
+}
+function phScanRx(){
+ return pageHead('خوانش سریع نسخه کاغذی','برای بیماران بدون نسخه الکترونیک — متن نسخه را تایپ/دیکت کنید')+
+ '<div class="card"><div class="field"><label>متن نسخه (هر دارو یک خط)</label><textarea id="sxText" rows="5" placeholder="مثلاً:&#10;لوزارتان ۵۰ روزی یک صبح ۳۰ روز&#10;استامینوفن ۵۰۰ هر ۸ ساعت بعد از غذا ۵ روز"></textarea></div>'+
+ '<button class="btn btn-dark" style="margin-top:8px" onclick="phParse()">🔎 تحلیل نسخه</button><div id="sxOut"></div></div>';
+}
+function phParse(){
+ const txt=$('#sxText').value;
+ if(!txt.trim()){toast('متنی وارد نشده','err');return}
+ const r=parseRxText(txt);
+ if(!r.items.length){$('#sxOut').innerHTML='<div class="alert danger">هیچ دارویی شناسایی نشد. نام داروها را دقیق‌تر بنویسید.</div>';return}
+ window._phParsed=r;
+ $('#sxOut').innerHTML='<div class="sep"></div><h3 class="b">نتایج تحلیل</h3>'+
+ (r.unknown.length?'<div class="alert warn">خطوط شناسایی‌نشده: '+r.unknown.map(esc).join(' | ')+'</div>':'')+
+ r.warns.map(w=>'<div class="alert info">'+esc(w)+'</div>').join('')+
+ '<div class="field" style="margin-top:8px"><label>نام بیمار (در صورت نبودن در سامانه، خودکار ساخته می‌شود)</label><input id="sxPat" placeholder="نام و نام خانوادگی بیمار"></div>'+
+ '<div class="field"><label>نام پزشک تجویزکننده</label><input id="sxDoc" placeholder="مثلاً: دکتر کاظمی"></div>'+
+ '<div style="margin-top:8px">'+r.items.map(it=>'<div class="pill-item"><b>'+esc(drugById(it.drugId).fa)+' '+esc(String(it.strength))+'</b> — '+toFa(it.perDose)+' '+esc(it.form)+' | '+freqText(it.freq)+' | '+MEAL_FA[it.meal]+' | '+toFa(it.duration)+' روز</div>').join('')+'</div>'+
+ '<button class="btn btn-ok" onclick="phCommit()">✅ ثبت و تحویل با ساخت برنامه مصرف</button>';
+}
+function phCommit(){
+ const r=window._phParsed;
+ if(!r||!r.items.length)return;
+ let p=patients().find(x=>$('#sxPat').value.trim()&&norm(x.name)===norm($('#sxPat').value.trim()));
+ if(!p){
+  const nm=$('#sxPat').value.trim()||'بیمار محضری';
+  p={id:uid('u'),role:'patient',name:nm,user:'p.'+uid('').slice(0,6),pass:'1234',active:true,age:null};
+  S.users.push(p);
+ }
+ const dname=$('#sxDoc').value.trim();
+ let dr=S.users.find(x=>x.role==='doctor'&&norm(x.name)===norm(dname));
+ if(!dr){dr={id:uid('u'),role:'doctor',name:dname||'پزشک نسخه کاغذی',user:'dr.'+uid('').slice(0,6),pass:'1234',active:true};S.users.push(dr)}
+ const rx={id:'rx-'+Math.floor(1000+Math.random()*9000),doctorId:dr.id,patientId:p.id,createdAt:Date.now(),status:'issued',note:'نسخه کاغذی — ورود توسط داروخانه',items:r.items};
+ S.rxs.unshift(rx);dispenseRx(rx);logAct('تحویل نسخه کاغذی '+rx.id+' به '+p.name);
+ save();route();toast('نسخه ثبت و برنامه مصرف بیمار فعال شد ✅','ok');
+}
+/* ================= بیمار ================= */
+function patientView(){
+ if(V==='meds')return patMeds();
+ if(V==='scan')return patScan();
+ if(V==='myrx')return patMyRx();
+ if(V==='guide')return patGuide();
+ if(V==='bot')return patBot();
+ if(V==='settings')return patSettings();
+ return patHome();
+}
+function nextDoseCountdown(e){
+ const s=Math.max(0,Math.floor((e.at-Date.now())/1000));
+ const h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+ return h>0?toFa(h)+' ساعت و '+toFa(m)+' دقیقه دیگر':m>0?toFa(m)+' دقیقه دیگر':'همین حالا!';
+}
+function patHome(){
+ const next=nextDoseOf(ME.id);
+ const today=myEvents(ME.id).filter(e=>dKey(e.at)===dKey(Date.now()));
+ const taken=today.filter(e=>e.status==='taken').length;
+ const need=today.filter(e=>e.status!=='pending'&&e.status!=='prn').length;
+ const a=adherence(ME.id);
+ let html=pageHead('سلام، '+esc(ME.name)+' 👋','برنامه دارویی امروز شما');
+ if(next){
+  const d=drugById(next.drugId);
+  html+='<div class="next-dose-hero"><div class="t">⏰ دوز بعدی شما — <span id="cdSpan"></span></div><div class="n">'+esc(d.fa)+' '+toFa(next.strength)+' — '+toFa(next.perDose)+' '+esc(next.form)+'</div><div class="c">ساعت '+fmtT((next.at/36e5)%24)+' | '+MEAL_FA[next.meal]+' | نسخه '+esc(docName(rxById(next.rxId).doctorId))+'</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ok btn-sm" onclick="setDoseStatus(\''+next.id+'\',\'taken\')">✅ مصرف کردم</button><button class="btn btn-ghost btn-sm" onclick="go(\'bot\')">🤖 سؤال درباره این دارو</button></div></div>';
+ }else{
+  html+='<div class="alert ok">🎉 دوز در صف مصرف ندارید. داروهای «در صورت نیاز» از بخش داروها قابل ثبت است.</div>';
+ }
+ html+='<div class="grid g4">'+statCard(toFa(today.length)+' / '+toFa(taken),'دوزهای امروز (کل/مصرف‌شده)')+statCard(a==null?'—':toFa(a)+'٪','پیروی ۷ روزه',a!=null&&a>=80?'ok':'warn')+statCard(toFa(activeMeds(ME.id).length),'داروی فعال')+statCard(toFa(S.rxs.filter(r=>r.patientId===ME.id&&r.status==='dispensed').length),'نسخه در درمان')+'</div>';
+ html+='<div class="card"><h3>🗓 امروز — '+fmtDW(Date.now())+'</h3>'+(today.length?today.map(e=>doseRow(e)).join(''):'<div class="empty"><span class="ic">🗓</span>امروز دوزی ندارید</div>')+'</div>';
+ html+='<div class="grid g3"><button class="btn btn-dark" style="padding:18px" onclick="go(\'scan\')">📷 اسکن دارو با دوربین</button><button class="btn btn-primary" style="padding:18px" onclick="go(\'bot\')">🤖 پرسش از دستیار دارویی</button><button class="btn btn-ghost" style="padding:18px" onclick="go(\'guide\')">📚 راهنمای داروها</button></div>';
+ return html;
+}
+function doseRow(e){
+ const d=drugById(e.drugId);
+ const now=Date.now();const cls=e.status==='taken'?'taken':e.status==='missed'?'missed':e.status==='skipped'?'past':(e.at<=now?'due':'');
+ const chip=e.status==='taken'?'<span class="chip chip-ok">✔ مصرف شد</span>':e.status==='missed'?'<span class="chip chip-danger">✖ از دست رفت</span>':e.status==='skipped'?'<span class="chip chip-gray">رد شد</span>':(e.at<=now?'<span class="chip chip-warn">⏰ الان وقت آن است</span>':'<span class="chip chip-info">در انتظار</span>');
+ return '<div class="dose-row '+cls+'"><span class="dose-time">'+fmtT((e.at/36e5)%24)+'</span><div class="dose-main"><div class="nm">'+esc(d.fa)+' '+toFa(e.strength)+'</div><div class="dt">'+toFa(e.perDose)+' '+esc(e.form)+' | '+MEAL_FA[e.meal]+' | '+esc(d.cat)+'</div></div>'+chip+'<div class="dose-actions">'+(e.status==='pending'?'<button class="btn btn-ok btn-sm" onclick="setDoseStatus(\''+e.id+'\',\'taken\')">✔ خوردم</button><button class="btn btn-ghost btn-sm" onclick="setDoseStatus(\''+e.id+'\',\'skipped\')">رد کردم</button>':'<button class="btn btn-ghost btn-sm" onclick="drugDetail(\''+e.drugId+'\')">راهنما</button>')+'</div></div>';
+}
+function patMeds(){
+ const meds=activeMeds(ME.id);
+ const today=myEvents(ME.id).filter(e=>dKey(e.at)===dKey(Date.now()));
+ const tomorrow=myEvents(ME.id).filter(e=>dKey(e.at)===dKey(addDays(Date.now(),1)));
+ let html=pageHead('داروها و زمان‌بندی','برنامه مصرف بر اساس نسخه دکتر شما');
+ if(!meds.length)html+='<div class="alert warn">در حال حاضر نسخه فعالی ندارید. پس از تحویل نسخه در داروخانه، برنامه شما اینجا فعال می‌شود.</div>';
+ html+='<div class="card"><h3>💊 داروهای فعال من</h3>'+
+ (meds.length?meds.map(m=>{const d=drugById(m.item.drugId);
+  return '<div class="pill-item"><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>'+esc(d.fa)+' '+esc(String(m.item.strength))+'</b> <span class="muted small" dir="ltr">'+esc(d.en)+'</span><div class="small muted">'+toFa(m.item.perDose)+' '+esc(m.item.form)+' | '+freqText(m.item.freq)+' | '+MEAL_FA[m.item.meal]+' | '+toFa(m.item.duration)+' روز'+(m.item.note?' | '+esc(m.item.note):'')+'</div><div class="small muted">'+esc(docName(m.rx.doctorId))+' — نسخه '+m.rx.id+'</div></div><button class="btn btn-ghost btn-sm" onclick="drugDetail(\''+d.id+'\')">📖 راهنمای کامل</button><button class="btn btn-soft btn-sm" onclick="TTS.speak(drugSpeech(\''+d.id+'\'))">🔊 خواندن</button></div></div>'}).join(''):'<div class="empty">—</div>')+'</div>';
+ html+='<div class="card"><h3>🗓 دوزهای امروز</h3>'+(today.length?today.map(e=>doseRow(e)).join(''):'<div class="empty">امروز دوزی ثبت نشده</div>')+'</div>';
+ html+='<div class="card"><h3>➡️ دوزهای فردا</h3>'+(tomorrow.length?tomorrow.map(e=>doseRow(e)).join(''):'<div class="empty">فردا دوزی ثبت نشده</div>')+'</div>';
+ return html;
+}
+
+/* ---- اسکن دارو با دوربین ---- */
+let camStream=null,shotData=null;
+function patScan(){
+ let html=pageHead('اسکن دارو با دوربین','عکس جعبه دارو ← تطبیق با نسخه شما ← دوز و یادآور');
+ html+='<div class="grid g2"><div class="card"><h3>📷 گرفتن عکس از بسته دارو</h3>'+
+ '<div class="cam-stage"><video id="camVideo" autoplay playsinline muted class="hidden"></video><img id="camShot" class="hidden" alt="عکس دارو"><div id="camPlace" class="empty" style="color:#9fc3cf"><span class="ic">💊</span>دوربین آماده نیست<br><span class="small">دکمه «روشن‌کردن دوربین» را بزنید</span></div><div class="cam-hint">جعبه را در فاصله ۱۵ تا ۲۵ سانتی‌متری نگه دارید و نام دارو داخل کادر واضح باشد</div></div>'+
+ '<div class="cam-tools"><button class="btn btn-primary" id="camStartBtn" onclick="startCam()">🎥 روشن‌کردن دوربین</button><button class="btn btn-dark hidden" id="camShotBtn" onclick="captureCam()">📸 گرفتن عکس</button><label class="btn btn-ghost">📁 انتخاب عکس از گالری<input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFromFile(this)"></label><button class="btn btn-ghost hidden" id="camRetry" onclick="resetCam()">↺ دوباره</button></div>'+
+ '<div class="alert info small" style="margin-top:10px">اگر مرورگر اجازه دوربین نداد (باز کردن مستقیم فایل)، از دکمه «انتخاب عکس از گالری» استفاده کنید؛ در موبایل دوربین باز می‌شود.</div></div>';
+ html+='<div class="card"><h3>🔍 تشخیص دارو</h3><div id="scanStep1">'+
+ '<div class="field"><label>نام روی جعبه (بخوانید و بنویسید یا انتخاب کنید)</label><input id="scanDrug" list="drugList2" placeholder="مثلاً: استامینوفن"></div>'+
+ '<datalist id="drugList2">'+S.drugs.map(d=>'<option value="'+esc(d.fa)+'">'+esc(d.en)+'</option>').join('')+'</datalist>'+
+ '<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="confirmScan()">🔎 تطبیق و نمایش دوز من</button>'+
+ '<div class="muted small" style="margin-top:8px">سامانه نام را با بانک دارو تطبیق می‌دهد، اطلاعات روی بسته را می‌خواند و با نسخه فعال شما مقایسه می‌کند.</div></div>'+
+ '<div id="scanResult"></div></div></div>';
+ return html;
+}
+function startCam(){
+ const v=$('#camVideo');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('مرورگر دوربین ندارد؛ از «انتخاب عکس از گالری» استفاده کنید','warn');return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}}).then(st=>{
+  camStream=st;v.srcObject=st;v.classList.remove('hidden');$('#camPlace').classList.add('hidden');
+  $('#camShotBtn').classList.remove('hidden');$('#camStartBtn').classList.add('hidden');toast('دوربین روشن شد','ok');
+ }).catch(err=>{toast('دسترسی دوربین رد شد ('+(err&&err.name||'خطا')+'). از گالری استفاده کنید.','err')});
+}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+function captureCam(){
+ const v=$('#camVideo');if(!v||!v.videoWidth){toast('اول دوربین را روشن کنید','err');return}
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+ c.getContext('2d').drawImage(v,0,0);
+ shotData=c.toDataURL('image/jpeg',.85);
+ $('#camShot').src=shotData;$('#camShot').classList.remove('hidden');v.classList.add('hidden');
+ $('#camShotBtn').classList.add('hidden');$('#camRetry').classList.remove('hidden');
+ stopCam();toast('عکس گرفته شد — حالا نام دارو را تأیید کنید','ok');
+}
+function resetCam(){
+ $('#camShot').classList.add('hidden');$('#camShotBtn').classList.add('hidden');$('#camRetry').classList.add('hidden');
+ $('#camPlace').classList.remove('hidden');$('#camStartBtn').classList.remove('hidden');
+ $('#camStartBtn').textContent='🎥 روشن‌کردن دوربین';shotData=null;$('#scanResult').innerHTML='';
+}
+function scanFromFile(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{shotData=rd.result;$('#camShot').src=shotData;$('#camShot').classList.remove('hidden');$('#camPlace').classList.add('hidden');$('#camRetry').classList.remove('hidden');$('#camStartBtn').classList.add('hidden');toast('عکس بارگذاری شد — نام دارو را تأیید کنید','ok')};
+ rd.readAsDataURL(f);
+}
+function confirmScan(){
+ const q=$('#scanDrug').value;
+ const d=findDrugInText(q)||S.drugs.find(x=>norm(x.fa)===norm(q));
+ if(!d){$('#scanResult').innerHTML='<div class="alert danger" style="margin-top:8px">این دارو در بانک سامانه نیست. نام دقیق‌تر را بنویسید یا از منوی پیشنهادها انتخاب کنید.</div>';return}
+ const my=activeMeds(ME.id).find(m=>m.item.drugId===d.id);
+ const s=drugById(d.id);
+ let out='';
+ out+=shotData?'<div style="text-align:center;margin-bottom:10px"><img src="'+shotData+'" alt="عکس دارو" style="max-width:100%;border-radius:12px;max-height:180px"></div>':'';
+ out+='<div class="pill-item" style="background:var(--primary-soft);border-color:#bfe3ee"><b>📌 دوز مخصوص شما';
+ if(my){out+=' (از نسخه '+esc(docName(my.rx.doctorId))+')</b><div style="margin-top:4px"><b class="b">'+toFa(my.item.perDose)+' '+esc(my.item.form)+' | '+freqText(my.item.freq)+' | '+MEAL_FA[my.item.meal]+' | '+toFa(my.item.duration)+' روز</b>'+(my.item.note?' — '+esc(my.item.note):'')+'</div></div>';
+ }else{
+  out+='</b><div style="margin-top:4px">⛔ این دارو در نسخه فعال شما ثبت نشده است. فقط با تجویز پزشک مصرف شود؛ دوز متعارف بزرگسالان: '+esc(s.stdDose)+'</div></div>';
+ }
+ out+='<div class="pill-item"><b>🏷 آنچه روی بسته نوشته شده:</b><div class="small" style="margin-top:4px">'+esc(s.fa)+' — '+esc(s.en)+' | '+esc(s.cat)+' | اشکال: '+s.forms.map(esc).join('، ')+'</div><div class="small" style="margin-top:4px">نحوه مصرف: '+esc(s.howTo)+'</div><div class="small">هشدار: '+esc(s.warn[0])+'</div><div style="margin-top:6px"><button class="btn btn-soft btn-sm" onclick="TTS.speak(drugSpeech(\''+s.id+'\'))">🔊 خواندن برچسب با صدا</button> <button class="btn btn-ghost btn-sm" onclick="drugDetail(\''+s.id+'\')">📖 اطلاعات کامل</button></div></div>';
+ if(my){
+  const today=myEvents(ME.id).filter(e=>e.drugId===s.id&&dKey(e.at)===dKey(Date.now()));
+  out+='<div class="pill-item"><b>🗓 دوزهای امروز این دارو:</b>'+(today.length?today.map(e=>'<div class="small" style="margin-top:4px">ساعت '+fmtT((e.at/36e5)%24)+' — '+(e.status==='taken'?'<span class="chip chip-ok">مصرف شد</span>':e.status==='missed'?'<span class="chip chip-danger">از دست رفت</span>':'<span class="chip chip-info">در انتظار</span>')+'</div>').join(''):'<div class="small muted">برای امروز دوزی ثبت نشده</div>')+'</div>';
+ }
+ out+='<div class="alert info small">❓ سؤالی دارید؟ در «دستیار دارویی» بپرسید — مثلاً: «'+esc(s.fa)+' را با غذا بخورم؟»</div>';
+ $('#scanResult').innerHTML=out;
+ $('#scanStep1').classList.add('hidden');
+}
+function patMyRx(){
+ const mine=S.rxs.filter(r=>r.patientId===ME.id);
+ return pageHead('نسخه‌های من','تاریخچه نسخه‌ها و برنامه مصرف')+
+ '<div class="card">'+(mine.length?mine.map(r=>{
+  const dr=userById(r.doctorId);
+  return '<div class="pill-item"><div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:200px"><b>نسخه '+r.id+'</b> '+rxStatusChip(r)+'<div class="small muted">'+esc(docName(r.doctorId))+' — '+fmtD(r.createdAt)+(r.note?' — '+esc(r.note):'')+'</div><div style="margin-top:5px">'+r.items.map(it=>'<span class="chip chip-gray">'+esc(drugById(it.drugId).fa)+' '+esc(String(it.strength))+'</span>').join(' ')+'</div></div><button class="btn btn-ghost btn-sm" onclick="rxDetail(\''+r.id+'\')">جزئیات</button></div></div>';
+ }).join(''):'<div class="empty"><span class="ic">📜</span>نسخه‌ای ثبت نشده است</div>')+'</div>';
+}
+function patGuide(){
+ return pageHead('راهنمای داروها','جست‌وجو در بانک دارو: کاربرد، دوز، نحوه مصرف، عوارض و تداخل')+
+ '<div class="card"><div class="field"><label>جست‌وجو</label><input id="guideQ" oninput="guideList()" placeholder="نام دارو یا موضوع (مثلاً: تب، قند، فشار)"></div><div id="guideList" style="margin-top:10px"></div></div>';
+}
+function guideList(){
+ const q=norm($('#guideQ').value);
+ const hits=S.drugs.filter(d=>{
+  if(!q)return true;
+  if(norm(d.fa).includes(q)||norm(d.en).toLowerCase().includes(q)||(d.aliases||[]).some(a=>norm(a).includes(q)))return true;
+  if(d.use.some(u=>norm(u).includes(q)))return true;
+  if(norm(d.cat).includes(q))return true;
+  return false;
+ });
+ $('#guideList').innerHTML=hits.length?'<div class="grid g3">'+hits.map(d=>'<button class="btn btn-ghost" style="justify-content:flex-start;padding:12px" onclick="drugDetail(\''+d.id+'\')"><span style="text-align:start"><b>'+esc(d.fa)+'</b><br><span class="small muted">'+esc(d.cat)+'</span></span></button>').join('')+'</div>':'<div class="empty">نتیجه‌ای یافت نشد</div>';
+}
+/* ---- دستیار دارویی ---- */
+let chat=[];
+const CHIP_QS=['داروهای من کدامند؟','فراموش کردم دوز را','نحوه فعال‌سازی یادآور','عوارض استامینوفن','ایبوپروفن با آسپرین تداخل دارد؟','متفرمین را با غذا بخورم؟'];
+function patBot(){
+ let html=pageHead('دستیار دارویی','پاسخ بر اساس نسخه شما و بانک دارو');
+ html+='<div class="card"><div class="chat-box" id="chatBox">'+(chat.length?chat.map(m=>msgHtml(m)).join(''):'')+'</div>'+
+ '<div class="chips">'+CHIP_QS.map(c=>'<button class="chip-q" onclick="askChip(this.textContent)">'+c+'</button>').join('')+'</div>'+
+ '<div class="chat-input"><input id="chatIn" placeholder="سؤال خود را بنویسید..." onkeydown="if(event.key===\'Enter\')sendQ()"><button class="btn btn-primary" onclick="sendQ()">ارسال</button></div></div>';
+ return html;
+}
+function msgHtml(m){
+ let h=m.role==='user'?'<div class="msg user">'+esc(m.text)+'</div>':'<div class="msg bot">'+esc(m.text)+(m.src?'<span class="src">'+esc(m.src)+'</span>':'')+'</div>';
+ return h;
+}
+function askChip(q){$('#chatIn').value=q;sendQ()}
+function sendQ(){
+ const inp=$('#chatIn');const q=inp.value.trim();
+ if(!q)return;
+ chat.push({role:'user',text:q});
+ const a=answer(q);
+ chat.push({role:'bot',text:a,src:'پاسخ خودکار بر اساس بانک دارو و نسخه شما — جایگزین نظر پزشک نیست'});
+ inp.value='';
+ const box=$('#chatBox');
+ box.innerHTML=chat.map(m=>msgHtml(m)).join('');
+ box.scrollTop=box.scrollHeight;
+ if(ME.ttsOn&&'speechSynthesis'in window)TTS.speak(a);
+}
+function patSettings(){
+ const np=('Notification'in window)?Notification.permission:'default';
+ let html=pageHead('تنظیمات','خوانش صوتی، یادآورها و داده‌ها');
+ html+='<div class="card"><h3>🔊 خوانش صوتی (خواندن برچسب و راهنما)</h3><div class="field"><label>سرعت خوانش</label><select id="ttsRate" onchange="TTS.rate=+this.value;localStorage.setItem(\'lv_ttsrate\',this.value);toast(\'ذخیره شد\',\'ok\')">'+
+ [[0.8,'آرام (۰.۸×)'],[1,'معمولی (۱×)'],[1.2,'تند (۱.۲×)'],[1.5,'خیلی تند (۱.۵×)']].map(([v,l])=>'<option value="'+v+'"'+(TTS.rate==v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+ '<button class="btn btn-soft btn-sm" style="margin-top:8px" onclick="TTS.speak(\'آزمایش خوانش: این صدای سامانه لیبل ویس است. ساعت مصرف داروی خود را فراموش نکنید.\')">▶ آزمایش صدا</button>'+
+ '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" '+(ME.ttsOn?'checked':'')+' onchange="ME.ttsOn=this.checked;save()"> پاسخ‌های دستیار با صدا هم خوانده شود</label></div>';
+ html+='<div class="card"><h3>🔔 یادآور مصرف</h3><p class="small muted">وضعیت نوتیفیکیشن مرورگر: '+(np==='granted'?'<span class="chip chip-ok">فعال</span>':np==='denied'?'<span class="chip chip-danger">مسدود</span>':'<span class="chip chip-warn">تایید نشده</span>')+'</p>'+
+ '<button class="btn btn-primary btn-sm" onclick="enableNotif()">فعال‌سازی نوتیفیکیشن مرورگر</button>'+
+ '<div class="alert info small" style="margin-top:8px">حتی بدون نوتیفیکیشن، هنگام باز بودن سامانه، بنر یادآور با صدای هشدار نمایش داده می‌شود. دوزهای بیش از ۲ ساعت عقب‌افتاده «از دست رفته» ثبت می‌شوند.</div></div>';
+ html+='<div class="card"><h3>🗂 داده‌های نمایشی</h3><p class="small muted">همه داده‌ها در همین مرورگر ذخیره شده است. برای بازگشت به داده‌های اولیه نمایشی:</p><button class="btn btn-danger btn-sm" onclick="resetDemo()">بازنشانی داده‌های نمایشی</button></div>';
+ return html;
+}
+function enableNotif(){
+ if(!('Notification'in window)){toast('مرورگر از نوتیفیکیشن پشتیبانی نمی‌کند','warn');return}
+ Notification.requestPermission().then(p=>{
+  if(p==='granted'){toast('نوتیفیکیشن فعال شد ✅','ok');try{new Notification('LabelVoice',{body:'یادآور مصرف دارو فعال شد'})}catch(e){}}
+  else toast('اجازه نوتیفیکیشن داده نشد','warn');
+  route();
+ });
+}
+function resetDemo(){if(confirm('همه داده‌ها به حالت اولیه نمایشی برمی‌گردد. مطمئنید؟')){localStorage.removeItem(DB_KEY);sessionStorage.clear();location.reload()}}
+
+/* ====== اتصال‌های پس از رندر ====== */
+function afterRender(){
+ if(ME.role==='doctor'&&V==='newrx'){
+  const ip=$('#ipDrug');
+  if(ip){ip.addEventListener('change',pickItemDrug);ip.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pickItemDrug()}})}
+ }
+ if(ME.role==='patient'){
+  if(V==='guide')guideList();
+  if(V==='bot'){const b=$('#chatBox');b.innerHTML=chat.map(m=>msgHtml(m)).join('');b.scrollTop=b.scrollHeight;if(chat.length===0)chat.push({role:'bot',text:answer('سلام'),src:''}),b.innerHTML=chat.map(m=>msgHtml(m)).join('')}
+ }
+ // شمارش معکوس دوز بعدی
+ if($('#cdSpan')){const n=nextDoseOf(ME.id);if(n){$('#cdSpan').textContent=nextDoseCountdown(n);if(window._cdT)clearInterval(window._cdT);window._cdT=setInterval(()=>{const el=$('#cdSpan');if(!el){clearInterval(window._cdT);return}const x=nextDoseOf(ME.id);if(x)el.textContent=nextDoseCountdown(x)},20000)}}
+}
+
+/* ====== راه‌اندازی ====== */
+function boot(){
+ load();
+ renderRoles();
+ if('speechSynthesis'in window){TTS.rate=+(localStorage.getItem('lv_ttsrate')||1);try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
+ const sid=sessionStorage.getItem('lv_me');
+ if(sid){const u=userById(sid);if(u&&u.active){ME=u;V=ME.role==='patient'?'home':'dash';enterShell()}}
+ else pickRole('admin','admin');
+}
+boot();
+</script>
+</body>
+</html>
