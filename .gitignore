@@ -24,3 +24,7 @@ tmp/
 android/build/
 android/keystore/
 android/fakejdk/
+
+# سامانه نسخه ۴ — داده اجرا و خروجی بیلد فرانت
+samane/data/
+samane/frontend/dist/
